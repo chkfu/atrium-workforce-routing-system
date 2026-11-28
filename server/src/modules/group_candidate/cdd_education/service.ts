@@ -1,11 +1,14 @@
-import BaseService from '../../../core/BaseService';
-import CddEduRepository from './repository';
-import { TCddEduBase, TSchemaBase } from '../../../util/types/schema_types';
-import ValueError from '../../../util/errors/ValueError';
+import BaseService from "../../../core/BaseService";
+import CddEduRepository from "./repository";
+import { TCddEduBase, TSchemaBase } from "../../../util/types/schema_types";
+import ValueError from "../../../util/errors/ValueError";
 
 //  Service class
 
-class CddEduService extends BaseService<TCddEduBase & TSchemaBase, CddEduRepository> {
+class CddEduService extends BaseService<
+  TCddEduBase & TSchemaBase,
+  CddEduRepository
+> {
   //  Constructor
   constructor(
     table: string,

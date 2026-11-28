@@ -18,10 +18,10 @@
                  else take action as normal;
 */
 
-import BaseRepository from './BaseRepository';
-import ValueError from '../util/errors/ValueError';
-import { TSchemaBase } from '../util/types/schema_types';
-import CacheService from '../infra/cache/CacheService';
+import BaseRepository from "./BaseRepository";
+import ValueError from "../util/errors/ValueError";
+import { TSchemaBase } from "../util/types/schema_types";
+import CacheService from "../infra/cache/CacheService";
 
 //  Service class
 
@@ -199,7 +199,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
         }
         //  remove cache: clear all pagination variants and individual record caches
         await this.cache_service.del_cache_by_pattern(
-          this.cache_service.create_key(this.table, '*'),
+          this.cache_service.create_key(this.table, "*"),
         );
         const ids = result.map((item) => item[this.primary_key]);
         await Promise.all(
@@ -229,7 +229,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
         const id_arr: string[] = Array.from(
           new Set(
             req_body._ids.map((id: string | string[]) =>
-              typeof id === 'string' ? id : id[0],
+              typeof id === "string" ? id : id[0],
             ),
           ),
         );
@@ -253,7 +253,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
         }
         //  removed cache: clear all pagination variants and individual record caches
         await this.cache_service.del_cache_by_pattern(
-          this.cache_service.create_key(this.table, '*'),
+          this.cache_service.create_key(this.table, "*"),
         );
         await Promise.all(
           id_arr.map((id) => {
@@ -278,7 +278,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
       async () => {
         //  declarations
         const id_arr: string[] = req_body._ids.map((id: string | string[]) =>
-          typeof id === 'string' ? id : id[0],
+          typeof id === "string" ? id : id[0],
         );
         const id_set: Set<string> = new Set(id_arr);
         const is_active: boolean | null = req_body.is_active ?? null;
@@ -303,7 +303,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
         }
         //  removed cache: clear all pagination variants and individual record caches
         await this.cache_service.del_cache_by_pattern(
-          this.cache_service.create_key(this.table, '*'),
+          this.cache_service.create_key(this.table, "*"),
         );
         await Promise.all(
           Array.from(id_set).map((id) => {
@@ -334,7 +334,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
         const id_set: Set<string> = new Set(id_arr);
         //  remove cache: clear all pagination variants and individual record caches
         await this.cache_service.del_cache_by_pattern(
-          this.cache_service.create_key(this.table, '*'),
+          this.cache_service.create_key(this.table, "*"),
         );
         await Promise.all(
           id_arr.map((id) =>

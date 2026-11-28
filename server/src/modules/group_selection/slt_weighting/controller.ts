@@ -1,8 +1,8 @@
-import { Request, Response, NextFunction, RequestHandler } from 'express';
-import BaseController from '../../../core/BaseController';
-import { TSltWeightBase, TSchemaBase } from '../../../util/types/schema_types';
-import { handle_async } from '../../../infra/middlewares/handle_async';
-import SltWeightService from './service';
+import { Request, Response, NextFunction, RequestHandler } from "express";
+import BaseController from "../../../core/BaseController";
+import { TSltWeightBase, TSchemaBase } from "../../../util/types/schema_types";
+import { handle_async } from "../../../infra/middlewares/handle_async";
+import SltWeightService from "./service";
 
 //  Controller class
 
@@ -23,10 +23,12 @@ class SltWeightController extends BaseController<TSltWeightBase & TSchemaBase> {
   //  remarks: activates the given strategy and deactivates every other one
   public update_record_by_id = (): RequestHandler =>
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
-      const id: string = req.params['id'] as string;
-      const result = await (this.service as SltWeightService).update_record_by_id(id);
+      const id: string = req.params["id"] as string;
+      const result = await (
+        this.service as SltWeightService
+      ).update_record_by_id(id);
       res.status(200).json({
-        status: 'success',
+        status: "success",
         data: {
           result,
         },
@@ -45,7 +47,7 @@ class SltWeightController extends BaseController<TSltWeightBase & TSchemaBase> {
       }
       const records = await this.service.create_record_batch(obj_arr);
       res.status(201).json({
-        status: 'success',
+        status: "success",
         count: records.length,
         data: {
           records,

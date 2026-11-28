@@ -1,6 +1,6 @@
-import BaseRepository from '../../../core/BaseRepository';
-import { TUserBase, TSchemaBase } from '../../../util/types/schema_types';
-import pool from '../../../infra/database/postgres';
+import BaseRepository from "../../../core/BaseRepository";
+import { TUserBase, TSchemaBase } from "../../../util/types/schema_types";
+import pool from "../../../infra/database/postgres";
 
 //  Repository class
 
@@ -16,12 +16,12 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
 
   //  Methods
 
-  public async get_view_user_profile(username: string){
+  public async get_view_user_profile(username: string) {
     const result = await pool.query(
-    `SELECT * FROM "user_profiles" WHERE "username" = $1 OR "email" = $1;`,
-    [username],
-  );
-  return result.rows[0];
+      `SELECT * FROM "user_profiles" WHERE "username" = $1 OR "email" = $1;`,
+      [username],
+    );
+    return result.rows[0];
   }
 }
 

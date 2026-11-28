@@ -1,14 +1,14 @@
-import { Request, Response, NextFunction, RequestHandler } from 'express';
-import BaseController from '../../../core/BaseController';
-import { TCddExpBase, TSchemaBase } from '../../../util/types/schema_types';
-import CddExpService from './service';
-import { handle_async } from '../../../infra/middlewares/handle_async';
-import AuthError from '../../../util/errors/AuthError';
-import { enum_user_role } from '../../../util/enums';
-import { ROLE_RANK } from '../../../util/config/role_rank';
+import { Request, Response, NextFunction, RequestHandler } from "express";
+import BaseController from "../../../core/BaseController";
+import { TCddExpBase, TSchemaBase } from "../../../util/types/schema_types";
+import CddExpService from "./service";
+import { handle_async } from "../../../infra/middlewares/handle_async";
+import AuthError from "../../../util/errors/AuthError";
+import { enum_user_role } from "../../../util/enums";
+import { ROLE_RANK } from "../../../util/config/role_rank";
 
 //  remarks: administrative fields blocked from self-service create/update; they feed the score calculation
-const RESTRICTED_FIELDS = ['is_verified', 'is_active'];
+const RESTRICTED_FIELDS = ["is_verified", "is_active"];
 
 //  Controller class
 
@@ -24,18 +24,22 @@ class CddExpController extends BaseController<TCddExpBase & TSchemaBase> {
   }
 
   //  1. REUSED
-  
+
   //  learnt: middleware to restrict record deletion by permission rank, or self-access to their own record
   public restrict_batch_to_owner = (): RequestHandler =>
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
       //  remarks: declaration
-      const err_msg = '[CddExpController] error: the action has not been permitted.';
+      const err_msg =
+        "[CddExpController] error: the action has not been permitted.";
 
       //  remarks: drop all request which user is not found
       if (!req.user) throw new AuthError(403, err_msg);
 
       //  remarks: (1) enable all staff who passed the criteria
-      if (ROLE_RANK[req.user.user_role] >= ROLE_RANK[enum_user_role.grade_1_assistant]) {
+      if (
+        ROLE_RANK[req.user.user_role] >=
+        ROLE_RANK[enum_user_role.grade_1_assistant]
+      ) {
         return next();
       }
 
@@ -46,7 +50,7 @@ class CddExpController extends BaseController<TCddExpBase & TSchemaBase> {
 
       //  remarks: (3) requested records can be identified by _ids in body
       const id_arr: string[] = req.body._ids.map((id: string | string[]) =>
-        typeof id === 'string' ? id : id[0],
+        typeof id === "string" ? id : id[0],
       );
       const records: any[] = await Promise.all(
         id_arr.map((id) => this.service.get_record_by_id(id)),
@@ -54,7 +58,8 @@ class CddExpController extends BaseController<TCddExpBase & TSchemaBase> {
 
       //  remarks: grant access by matching every record's candidate_id with the requester
       const owns_all = records.every(
-        (record) => String(record.candidate_id) === String(req.user!.candidate_id),
+        (record) =>
+          String(record.candidate_id) === String(req.user!.candidate_id),
       );
       if (!owns_all) throw new AuthError(403, err_msg);
       return next();
@@ -64,10 +69,14 @@ class CddExpController extends BaseController<TCddExpBase & TSchemaBase> {
   public restrict_fields_to_editable = (): RequestHandler =>
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
       //  remarks: declaration
-      const err_msg = '[CddExpController] error: the action has not been permitted.';
+      const err_msg =
+        "[CddExpController] error: the action has not been permitted.";
       if (!req.user) throw new AuthError(403, err_msg);
       //  remarks: (1) enable all staff who passed the criteria
-      if (ROLE_RANK[req.user.user_role] >= ROLE_RANK[enum_user_role.grade_1_assistant]) {
+      if (
+        ROLE_RANK[req.user.user_role] >=
+        ROLE_RANK[enum_user_role.grade_1_assistant]
+      ) {
         return next();
       }
       if (req.user.user_role !== enum_user_role.candidate) {

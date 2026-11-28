@@ -1,16 +1,16 @@
-import BaseService from '../../../core/BaseService';
-import StaffRepository from './repository';
-import { TStaffBase, TSchemaBase } from '../../../util/types/schema_types';
-import { filter_criteria } from '../../../util/yup/validate_criteria';
-import { ValueError } from '../../../util/errors/ValueError';
+import BaseService from "../../../core/BaseService";
+import StaffRepository from "./repository";
+import { TStaffBase, TSchemaBase } from "../../../util/types/schema_types";
+import { filter_criteria } from "../../../util/yup/validate_criteria";
+import { ValueError } from "../../../util/errors/ValueError";
 import {
   format_boolean,
   format_date,
   format_email,
   format_enum,
   format_text,
-} from '../../../util/types/type_formatter';
-import { enum_gender_obj } from '../../../util/enums';
+} from "../../../util/types/type_formatter";
+import { enum_gender_obj } from "../../../util/enums";
 
 //  Service class
 

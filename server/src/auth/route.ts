@@ -1,7 +1,7 @@
-import express from 'express';
-import UserController from './controller';
-import { TUserBase, TSchemaBase } from '../util/types/schema_types';
-import db_structure from '../util/config/db_structure';
+import express from "express";
+import UserController from "./controller";
+import { TUserBase, TSchemaBase } from "../util/types/schema_types";
+import db_structure from "../util/config/db_structure";
 
 //  Import router
 
@@ -19,28 +19,31 @@ const user_controller = new UserController(
 //  Build routes
 
 //  remarks: sign-up / log-in
-router.route('/register_new_user').post(user_controller.register_new_user());
-router.route('/login_user').post(user_controller.login_user());
-router.route('/logout_user').post(user_controller.logout_user());
+router.route("/register_new_user").post(user_controller.register_new_user());
+router.route("/login_user").post(user_controller.login_user());
+router.route("/logout_user").post(user_controller.logout_user());
 
 //  remarks: password changes
 router
-  .route('/update_password_self')
+  .route("/update_password_self")
   .patch(
     user_controller.access_control_token(),
     user_controller.update_password_self(),
   );
-router.route('/reset_password_opt_out').post(user_controller.reset_password_opt_out());
-router.route('/reset_password_opt_in/:token').post(user_controller.reset_password_opt_in());
+router
+  .route("/reset_password_opt_out")
+  .post(user_controller.reset_password_opt_out());
+router
+  .route("/reset_password_opt_in/:token")
+  .post(user_controller.reset_password_opt_in());
 
 //  remarks: user-secured access
 router
-  .route('/secured-self')
+  .route("/secured-self")
   .get(
     user_controller.access_control_token(),
     user_controller.check_login_status(),
   );
-
 
 //  Export
 

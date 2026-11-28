@@ -1,17 +1,14 @@
-import { Request, Response, NextFunction, RequestHandler } from 'express';
-import BaseController from '../../../core/BaseController';
-import {
-  TCddEduBase,
-  TSchemaBase,
-} from '../../../util/types/schema_types';
-import CddEduService from './service';
-import { handle_async } from '../../../infra/middlewares/handle_async';
-import AuthError from '../../../util/errors/AuthError';
-import { enum_user_role } from '../../../util/enums';
-import { ROLE_RANK } from '../../../util/config/role_rank';
+import { Request, Response, NextFunction, RequestHandler } from "express";
+import BaseController from "../../../core/BaseController";
+import { TCddEduBase, TSchemaBase } from "../../../util/types/schema_types";
+import CddEduService from "./service";
+import { handle_async } from "../../../infra/middlewares/handle_async";
+import AuthError from "../../../util/errors/AuthError";
+import { enum_user_role } from "../../../util/enums";
+import { ROLE_RANK } from "../../../util/config/role_rank";
 
 //  remarks: administrative fields blocked from self-service create/update; they feed the score calculation
-const RESTRICTED_FIELDS = ['is_verified', 'is_active'];
+const RESTRICTED_FIELDS = ["is_verified", "is_active"];
 
 //  Controller class
 
@@ -35,7 +32,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
       //  remarks: declaration
       const err_msg =
-        '[CddEduController] error: the action has not been permitted.';
+        "[CddEduController] error: the action has not been permitted.";
       //  remarks: drop all request which user is not found
       if (!req.user) throw new AuthError(403, err_msg);
       //  remarks: (1) enable all staff who passed the criteria
@@ -51,7 +48,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
       }
       //  remarks: (3) requested records can be identified by _ids in body
       const id_arr: string[] = req.body._ids.map((id: string | string[]) =>
-        typeof id === 'string' ? id : id[0],
+        typeof id === "string" ? id : id[0],
       );
       const records: any[] = await Promise.all(
         id_arr.map((id) => this.service.get_record_by_id(id)),
@@ -70,7 +67,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
       //  remarks: declaration
       const err_msg =
-        '[CddEduController] error: the action has not been permitted.';
+        "[CddEduController] error: the action has not been permitted.";
       if (!req.user) throw new AuthError(403, err_msg);
       //  remarks: (1) enable all staff who passed the criteria
       if (
@@ -102,7 +99,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
       const obj_arr: any = req.body[this.table];
       const records = await this.service.create_record_batch(obj_arr);
       res.status(201).json({
-        status: 'success',
+        status: "success",
         count: records.length,
         data: {
           records,
@@ -118,7 +115,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
       const records = await this.service.update_record_details_batch(req.body);
       res.status(200).json({
-        status: 'success',
+        status: "success",
         count: records.length,
         data: {
           records,
@@ -133,7 +130,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
       // remarks: update is_active as true
       const records = await this.service.update_record_active_batch(req.body);
       res.status(200).json({
-        status: 'success',
+        status: "success",
         count: records.length,
         data: {
           records,
@@ -149,7 +146,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
       //  declarations
       const id_arr: string[] = req.body._ids.map((id: string | string[]) =>
-        typeof id === 'string' ? id : id[0],
+        typeof id === "string" ? id : id[0],
       );
       //  delete records and get returned data
       const records = await this.service.remove_record_batch(id_arr);

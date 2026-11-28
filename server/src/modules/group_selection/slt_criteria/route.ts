@@ -1,9 +1,13 @@
-import express from 'express';
-import SltCriteriaController from './controller';
-import AuthController from '../../../auth/controller';
-import { TSltCriteriaBase, TSchemaBase, TUserBase } from '../../../util/types/schema_types';
-import { enum_user_role } from '../../../util/enums';
-import db_structure from '../../../util/config/db_structure';
+import express from "express";
+import SltCriteriaController from "./controller";
+import AuthController from "../../../auth/controller";
+import {
+  TSltCriteriaBase,
+  TSchemaBase,
+  TUserBase,
+} from "../../../util/types/schema_types";
+import { enum_user_role } from "../../../util/enums";
+import db_structure from "../../../util/config/db_structure";
 
 //  Import router
 
@@ -30,58 +34,82 @@ const auth_controller = new AuthController(
 //  Build routes
 
 router
-  .route('/')
+  .route("/")
   .get(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_1_assistant,
+      false,
+    ),
     slt_criteria_controller.get_record_batch(),
   )
   .post(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_1_assistant,
+      false,
+    ),
     slt_criteria_controller.create_record_batch(),
   )
   .patch(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_1_assistant,
+      false,
+    ),
     slt_criteria_controller.update_record_details_batch(),
   )
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_1_assistant,
+      false,
+    ),
     slt_criteria_controller.remove_record_batch(),
   );
 
 router
-  .route('/activation')
+  .route("/activation")
   .patch(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_1_assistant,
+      false,
+    ),
     slt_criteria_controller.update_record_active_batch(),
   );
 
 router
-  .route('/empty')
+  .route("/empty")
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_1_assistant,
+      false,
+    ),
     slt_criteria_controller.empty_record_all(),
   );
 
 router
-  .route('/:id')
+  .route("/:id")
   .get(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_1_assistant,
+      false,
+    ),
     slt_criteria_controller.get_record_by_id(),
   );
 
 //  remarks: dept_id is UNIQUE on select_criteria, so this always resolves to at most one record
 router
-  .route('/column/:col_key/:col_val')
+  .route("/column/:col_key/:col_val")
   .get(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_1_assistant,
+      false,
+    ),
     slt_criteria_controller.get_record_column(),
   );
 

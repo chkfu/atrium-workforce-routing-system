@@ -11,7 +11,7 @@ import {
   enum_user_role,
   enum_prob_status,
   enum_hire_decision,
-} from '../enums';
+} from "../enums";
 
 //  1.  Core tables
 
@@ -66,7 +66,7 @@ export type TUserBase = {
   staff_id?: number;
   candidate_id?: number;
   is_active: boolean;
-  pw_changed_at: Date;    //  remarks: JWT timestamp
+  pw_changed_at: Date; //  remarks: JWT timestamp
   pw_reset_token?: string;
   pw_reset_expired?: Date;
 };

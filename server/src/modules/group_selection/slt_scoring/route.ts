@@ -1,9 +1,13 @@
-import express from 'express';
-import SltScoreController from './controller';
-import AuthController from '../../../auth/controller';
-import { TSltScoreBase, TSchemaBase, TUserBase } from '../../../util/types/schema_types';
-import { enum_user_role } from '../../../util/enums';
-import db_structure from '../../../util/config/db_structure';
+import express from "express";
+import SltScoreController from "./controller";
+import AuthController from "../../../auth/controller";
+import {
+  TSltScoreBase,
+  TSchemaBase,
+  TUserBase,
+} from "../../../util/types/schema_types";
+import { enum_user_role } from "../../../util/enums";
+import db_structure from "../../../util/config/db_structure";
 
 //  Import router
 
@@ -30,7 +34,7 @@ const auth_controller = new AuthController(
 //  Build routes
 
 router
-  .route('/:weight_id')
+  .route("/:weight_id")
   .get(slt_score_controller.get_candidate_score_desc());
 
 //  Testort

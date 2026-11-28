@@ -1,16 +1,16 @@
-import { RedisClientType } from 'redis';
-import redis from '../database/redis';
-import ValueError from '../../util/errors/ValueError';
-import AppError from '../../util/errors/AppError';
+import { RedisClientType } from "redis";
+import redis from "../database/redis";
+import ValueError from "../../util/errors/ValueError";
+import AppError from "../../util/errors/AppError";
 
 //  Cache service class
 
 class CacheService {
   //  attribute
-  private name: string = 'CacheService';
+  private name: string = "CacheService";
   private redis: RedisClientType = redis;
-  private query_ttl: number;    // remarks: timeout of the caching, prevent overloading
-  private lock_ttl: number = 30;    // remarks: timeout of lock system, prevent dead lock
+  private query_ttl: number; // remarks: timeout of the caching, prevent overloading
+  private lock_ttl: number = 30; // remarks: timeout of lock system, prevent dead lock
   private timeout_base: number = 3000;
   private timeout_jitter: number = 0.1;
 
@@ -29,13 +29,13 @@ class CacheService {
   //  remarks: use `table:all` for overall key or `table:id` for specific's key
   public create_key(tb_name: string, id?: string) {
     const clean_tb = String(tb_name).trim().toLowerCase();
-    const clean_id = id ? String(id).trim().toLowerCase() : 'all';
+    const clean_id = id ? String(id).trim().toLowerCase() : "all";
     return `${clean_tb}:${clean_id}`;
   }
 
   //  reamrks: checking the existence of cache key
   public validate_key(key: string) {
-    if (!key || key.trim() === '')
+    if (!key || key.trim() === "")
       throw new ValueError(400, `[${this.name}] invalid cache key found.`);
     return key.trim().toLowerCase();
   }
@@ -47,8 +47,8 @@ class CacheService {
     const cached_key: string = this.create_key(tb_name, id);
     //  remarks: get validated key
     const lock_key: string = `lock:${this.validate_key(cached_key)}`;
-    const result = await this.redis.set(lock_key, 'locked', {
-      NX: true,   // remarks: only exercise when key is exist, else ignore. 
+    const result = await this.redis.set(lock_key, "locked", {
+      NX: true, // remarks: only exercise when key is exist, else ignore.
       EX: this.lock_ttl,
     });
     return result ? true : false;
@@ -120,7 +120,7 @@ class CacheService {
   }
 
   //  DELETE Mehtod
-  
+
   //  remarks: remove cache record based on specific key
   public async del_cache(cached_key: string) {
     cached_key = this.validate_key(cached_key);

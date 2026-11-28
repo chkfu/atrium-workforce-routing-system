@@ -1,10 +1,13 @@
-import BaseService from '../../../core/BaseService';
-import CddPrefRepository from './repository';
-import { TCddPrefBase, TSchemaBase } from '../../../util/types/schema_types';
+import BaseService from "../../../core/BaseService";
+import CddPrefRepository from "./repository";
+import { TCddPrefBase, TSchemaBase } from "../../../util/types/schema_types";
 
 //  Service class
 
-class CddPrefService extends BaseService<TCddPrefBase & TSchemaBase, CddPrefRepository> {
+class CddPrefService extends BaseService<
+  TCddPrefBase & TSchemaBase,
+  CddPrefRepository
+> {
   //  Constructor
   constructor(
     table: string,

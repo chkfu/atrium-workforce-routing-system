@@ -1,6 +1,9 @@
-import BaseController from '../../../core/BaseController';
-import { TSltCriteriaBase, TSchemaBase } from '../../../util/types/schema_types';
-import SltCriteriaService from './service';
+import BaseController from "../../../core/BaseController";
+import {
+  TSltCriteriaBase,
+  TSchemaBase,
+} from "../../../util/types/schema_types";
+import SltCriteriaService from "./service";
 
 //  Controller class
 

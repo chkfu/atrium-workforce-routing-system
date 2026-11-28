@@ -1,8 +1,8 @@
-import BaseController from '../core/BaseController';
-import { TUserBase, TSchemaBase } from '../util/types/schema_types';
-import UserService from './service';
-import { Request, Response, NextFunction, response } from 'express';
-import { handle_async } from '../infra/middlewares/handle_async';
+import BaseController from "../core/BaseController";
+import { TUserBase, TSchemaBase } from "../util/types/schema_types";
+import UserService from "./service";
+import { Request, Response, NextFunction, response } from "express";
+import { handle_async } from "../infra/middlewares/handle_async";
 import {
   verify_token_jwt,
   extract_token_from_header,
@@ -10,15 +10,15 @@ import {
   access_check_password_changed,
   set_cookie_token,
   clear_cookie_token,
-} from './utils/handlers';
-import loggers from '../infra/loggers';
-import AuthError from '../util/errors/AuthError';
+} from "./utils/handlers";
+import loggers from "../infra/loggers";
+import AuthError from "../util/errors/AuthError";
 import {
   enum_staff_grade,
   enum_user_role,
   enum_user_role_obj,
-} from '../util/enums';
-import { ROLE_RANK } from '../util/config/role_rank';
+} from "../util/enums";
+import { ROLE_RANK } from "../util/config/role_rank";
 
 //  Controller class
 
@@ -46,7 +46,7 @@ class UserController extends BaseController<TUserBase & TSchemaBase> {
           req.body,
         );
         res.status(200).json({
-          status: 'success',
+          status: "success",
           data: {
             records,
           },
@@ -63,8 +63,8 @@ class UserController extends BaseController<TUserBase & TSchemaBase> {
         const result = await (this.service as UserService).login_user(req.body);
         set_cookie_token(res, result.token);
         res.status(200).json({
-          status: 'success',
-          message: 'Login successful.',
+          status: "success",
+          message: "Login successful.",
           token: result.token,
           data: {
             _id: result._id,
@@ -86,8 +86,8 @@ class UserController extends BaseController<TUserBase & TSchemaBase> {
       async (req: Request, res: Response, next: NextFunction) => {
         clear_cookie_token(res);
         res.status(200).json({
-          status: 'success',
-          message: 'Logout successful.',
+          status: "success",
+          message: "Logout successful.",
         });
       },
     );
@@ -102,7 +102,7 @@ class UserController extends BaseController<TUserBase & TSchemaBase> {
           req.user!._id, //  remarks: _id from req.user to prevent frontend polluted injection
         );
         res.status(200).json({
-          status: 'success',
+          status: "success",
           data: result,
         });
       },
@@ -117,8 +117,8 @@ class UserController extends BaseController<TUserBase & TSchemaBase> {
       async (req: Request, res: Response, next: NextFunction) => {
         await (this.service as UserService).update_password_self(req);
         res.status(200).json({
-          status: 'success',
-          message: 'New password has been adopted.',
+          status: "success",
+          message: "New password has been adopted.",
         });
       },
     );
@@ -131,8 +131,8 @@ class UserController extends BaseController<TUserBase & TSchemaBase> {
         await (this.service as UserService).reset_password_opt_out(req);
         //  remarks: network response
         res.status(200).json({
-          status: 'success',
-          message: 'Token sent. Pending for password reset.',
+          status: "success",
+          message: "Token sent. Pending for password reset.",
         });
       },
     );
@@ -148,7 +148,7 @@ class UserController extends BaseController<TUserBase & TSchemaBase> {
         set_cookie_token(res, result.token);
         //  remarks: network response
         res.status(200).json({
-          status: 'success',
+          status: "success",
           ...result,
         });
       },
@@ -192,7 +192,7 @@ class UserController extends BaseController<TUserBase & TSchemaBase> {
       async (req: Request, res: Response, next: NextFunction) => {
         //  remarks: declaration
         const err_msg =
-          '[AuthController] error: the action has not been permitted.';
+          "[AuthController] error: the action has not been permitted.";
 
         //  remarks: drop all request which user is not found
         if (!req.user) {
@@ -242,7 +242,7 @@ class UserController extends BaseController<TUserBase & TSchemaBase> {
         }
         //  remarks: (3a-2) column-list route: col_key is candidate_id/staff_id and col_val matches
         else if (
-          (col_key === 'candidate_id' || col_key === 'staff_id') &&
+          (col_key === "candidate_id" || col_key === "staff_id") &&
           col_val != null &&
           target_identifier != null &&
           col_val === String(target_identifier)

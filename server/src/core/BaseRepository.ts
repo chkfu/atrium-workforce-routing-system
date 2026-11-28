@@ -8,10 +8,10 @@
   for their affiliated table.
 */
 
-import pool from '../infra/database/postgres';
-import KeyError from '../util/errors/KeyError';
-import ValueError from '../util/errors/ValueError';
-import { TSchemaBase } from '../util/types/schema_types';
+import pool from "../infra/database/postgres";
+import KeyError from "../util/errors/KeyError";
+import ValueError from "../util/errors/ValueError";
+import { TSchemaBase } from "../util/types/schema_types";
 
 /*
   learnt: 
@@ -35,7 +35,7 @@ abstract class BaseRepository<T> {
   constructor(
     table: string,
     columns: Extract<keyof T, string>[],
-    primary_key: string = '_id',
+    primary_key: string = "_id",
   ) {
     this.table = table;
     this.columns = columns;
@@ -65,7 +65,7 @@ abstract class BaseRepository<T> {
     //  learnt: required to convert into recognise type for column name string
     //          _id can only being recognised as this.primary_key
     //          system columns (created_at, updated_at, is_active) are allowed by default
-    const system_columns = ['created_at', 'updated_at', 'is_active'];
+    const system_columns = ["created_at", "updated_at", "is_active"];
     if (
       sort_opts.sort_target !== null &&
       sort_opts.sort_target !== this.primary_key &&
@@ -104,52 +104,52 @@ abstract class BaseRepository<T> {
         if (!criteria || val === null) return;
 
         //  1. similarity check
-        if (criteria.type === 'like') {
+        if (criteria.type === "like") {
           const condition: string[] = criteria.column.map((col: string) => {
             parameters.push(`%${val}%`);
             return `"${col}" ILIKE $${parameter_count++}`;
           });
-          query_str_list.push(`(${condition.join(' OR ')})`);
+          query_str_list.push(`(${condition.join(" OR ")})`);
         }
 
         //  2. matching check
-        else if (criteria.type === 'equal') {
+        else if (criteria.type === "equal") {
           const condition: string[] = (criteria.column as string[]).map(
             (col: string) => {
               parameters.push(val);
               return `"${col}" = $${parameter_count++}`;
             },
           );
-          query_str_list.push(`(${condition.join(' OR ')})`);
+          query_str_list.push(`(${condition.join(" OR ")})`);
         }
 
         //  3. range
-        else if (criteria.type === 'larger_than') {
+        else if (criteria.type === "larger_than") {
           const condition: string[] = (criteria.column as string[]).map(
             (col: string) => {
               parameters.push(val);
               return `"${col}" >= $${parameter_count++}`;
             },
           );
-          query_str_list.push(`(${condition.join(' OR ')})`);
-        } else if (criteria.type === 'smaller_than') {
+          query_str_list.push(`(${condition.join(" OR ")})`);
+        } else if (criteria.type === "smaller_than") {
           const condition: string[] = (criteria.column as string[]).map(
             (col: string) => {
               parameters.push(val);
               return `"${col}" <= $${parameter_count++}`;
             },
           );
-          query_str_list.push(`(${condition.join(' OR ')})`);
+          query_str_list.push(`(${condition.join(" OR ")})`);
         }
       });
 
       if (query_str_list.length > 0) {
-        query_str += ` WHERE ${query_str_list.join(' AND ')}`;
+        query_str += ` WHERE ${query_str_list.join(" AND ")}`;
       }
     }
 
     //  2. manage sorting
-    let rank_order: string = sort_opts.sort_order ? 'ASC' : 'DESC';
+    let rank_order: string = sort_opts.sort_order ? "ASC" : "DESC";
     if (sort_opts.sort_target) {
       query_str += ` ORDER BY "is_active" DESC, "${sort_opts.sort_target}" ${rank_order}, "_id" ${rank_order}`;
     } else {
@@ -160,7 +160,7 @@ abstract class BaseRepository<T> {
     //  remarks: default page and limit has been set at controller
     let page_offset = (page_opts.page_current - 1) * page_opts.page_limit;
     query_str += ` LIMIT ${page_opts.page_limit} OFFSET ${page_offset}`;
-    query_str += ';';
+    query_str += ";";
 
     //  querying
     const result = await pool.query(query_str, parameters);
@@ -250,10 +250,10 @@ abstract class BaseRepository<T> {
       }
     });
     //  building query string
-    const columns = key_arr.map((key: string) => `"${key}"`).join(', ');
+    const columns = key_arr.map((key: string) => `"${key}"`).join(", ");
     const placeholders = key_arr
       .map((_, index: number) => `$${index + 1}`)
-      .join(', ');
+      .join(", ");
     const values = key_arr.map(
       (key: string) => (data as Record<string, any>)[key],
     );
@@ -279,7 +279,7 @@ abstract class BaseRepository<T> {
     const val_arr: any[] = Object.values(data);
     const id_placeholder: string = id_arr
       .map((_, index: number) => `$${key_arr.length + 1 + index}`)
-      .join(', ');
+      .join(", ");
     //  validation: whitelist columns
     key_arr.forEach((key: string) => {
       if (!this.columns.includes(key as Extract<keyof T, string>)) {
@@ -299,7 +299,7 @@ abstract class BaseRepository<T> {
               (key: string, index: number) =>
                 `"${key}" = COALESCE($${index + 1}, "${key}")`,
             )
-            .join(', ')},
+            .join(", ")},
           "updated_at" = CURRENT_TIMESTAMP
         WHERE ${this.primary_key} IN (${id_placeholder})
         RETURNING *;
@@ -329,7 +329,7 @@ abstract class BaseRepository<T> {
     //  querying
     const placeholders = id_arr
       .map((_, index: number) => `$${index + 2}`)
-      .join(', ');
+      .join(", ");
     const result = await pool.query(
       `UPDATE "${this.table}"
         SET 
@@ -349,7 +349,7 @@ abstract class BaseRepository<T> {
   public remove_record_batch = async (id_arr: string[]) => {
     const placeholders = id_arr
       .map((_, index: number) => `$${index + 1}`)
-      .join(', ');
+      .join(", ");
     const result = await pool.query(
       `DELETE FROM "${this.table}" WHERE "${this.primary_key}" IN (${placeholders}) RETURNING *;`,
       id_arr,

@@ -1,10 +1,14 @@
-import express, { Request, Response, NextFunction } from 'express';
-import DepartmentsController from './controller';
-import AuthController from '../../../auth/controller';
-import { TDepartmentBase, TSchemaBase, TUserBase } from '../../../util/types/schema_types';
-import { enum_user_role } from '../../../util/enums';
-import db_structure from '../../../util/config/db_structure';
-import { ROLE_RANK } from '../../../util/config/role_rank';
+import express, { Request, Response, NextFunction } from "express";
+import DepartmentsController from "./controller";
+import AuthController from "../../../auth/controller";
+import {
+  TDepartmentBase,
+  TSchemaBase,
+  TUserBase,
+} from "../../../util/types/schema_types";
+import { enum_user_role } from "../../../util/enums";
+import db_structure from "../../../util/config/db_structure";
+import { ROLE_RANK } from "../../../util/config/role_rank";
 
 //  Import router
 
@@ -32,7 +36,11 @@ const auth_controller = new AuthController(
 
 //  remarks: provide tailor-made data for grade below managers
 //  remarks: considered confidential info will be disclosed with lower restriction
-function restrict_department_fields(req: Request, res: Response, next: NextFunction) {
+function restrict_department_fields(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   const user_rank = ROLE_RANK[req.user!.user_role];
   const manager_rank = ROLE_RANK[enum_user_role.grade_2_manager];
   if (user_rank >= manager_rank) {
@@ -47,14 +55,14 @@ function restrict_department_fields(req: Request, res: Response, next: NextFunct
         delete body.data.result[i].importance_weight;
       }
     }
-    return send_json.call(res, body);   //  learnt: refer this to res, put body into send_json
+    return send_json.call(res, body); //  learnt: refer this to res, put body into send_json
   };
   //  remarks: enable to run the subsequent chained methods
   next();
 }
 
 router
-  .route('/')
+  .route("/")
   .get(
     auth_controller.access_control_token(),
     auth_controller.access_restrict_roles(enum_user_role.candidate, false),
@@ -63,41 +71,54 @@ router
   )
   .post(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_2_manager,
+      false,
+    ),
     dept_controller.create_record_batch(),
   )
   .patch(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_2_manager,
+      false,
+    ),
     dept_controller.update_record_details_batch(),
   )
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_2_manager,
+      false,
+    ),
     dept_controller.remove_record_batch(),
   );
 
-router
-  .route('/activation')
-  .patch(
-    auth_controller.access_control_token(),
-    // auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
-    dept_controller.update_record_active_batch(),
-  );
+router.route("/activation").patch(
+  auth_controller.access_control_token(),
+  // auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+  dept_controller.update_record_active_batch(),
+);
 
 router
-  .route('/empty')
+  .route("/empty")
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_2_manager,
+      false,
+    ),
     dept_controller.empty_record_all(),
   );
 
 router
-  .route('/:id')
+  .route("/:id")
   .get(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(
+      enum_user_role.grade_2_manager,
+      false,
+    ),
     dept_controller.get_record_by_id(),
   );
 

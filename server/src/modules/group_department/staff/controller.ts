@@ -1,6 +1,6 @@
-import BaseController from '../../../core/BaseController';
-import { TStaffBase, TSchemaBase } from '../../../util/types/schema_types';
-import StaffService from './service';
+import BaseController from "../../../core/BaseController";
+import { TStaffBase, TSchemaBase } from "../../../util/types/schema_types";
+import StaffService from "./service";
 
 //  Controller class
 

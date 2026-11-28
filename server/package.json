@@ -10,7 +10,12 @@
     "db:drop": "dotenv -e process.env.example -- sh -c 'psql \"$POSTGRE_CONN\" -f src/infra/database/commands/drop_db.sql'",
     "db:init_data": "dotenv -e process.env.example -- sh -c 'psql \"$POSTGRE_CONN\" -f src/infra/database/commands/init_data.sql'",
     "build": "tsc",
-    "test": "jest"
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
@@ -48,8 +53,10 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/hpp": "^0.2.7",
+    "@types/jest": "^30.0.0",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^22.0.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.7",
     "@types/nodemailer": "^8.0.1",
     "@types/pg": "^8.11.0",
     "@types/rate-limit-redis": "^3.0.0",
@@ -57,6 +64,10 @@
     "@typescript-eslint/parser": "^8.57.2",
     "dotenv-cli": "^8.0.0",
     "eslint": "^10.1.0",
+    "eslint-config-prettier": "^10.1.9",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.1",
+    "ts-jest": "^29.4.15",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.0.0"
   }

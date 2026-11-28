@@ -1,7 +1,7 @@
-import BaseRepository from '../core/BaseRepository';
-import { TUserBase, TSchemaBase } from '../util/types/schema_types';
-import pool from '../infra/database/postgres';
-import loggers from '../infra/loggers';
+import BaseRepository from "../core/BaseRepository";
+import { TUserBase, TSchemaBase } from "../util/types/schema_types";
+import pool from "../infra/database/postgres";
+import loggers from "../infra/loggers";
 
 // Repository class
 
@@ -20,20 +20,22 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
   //  GET Methods
 
   //  remarks: get prepared view tables (user joined candidate and staff by local _id)
-  public async get_user_profile_by_username_email(username: string){
+  public async get_user_profile_by_username_email(username: string) {
     const result = await pool.query(
       `SELECT * FROM "view_user_profile"
-      WHERE "username" = $1 OR "email" = $1;`, [username]
-    )
+      WHERE "username" = $1 OR "email" = $1;`,
+      [username],
+    );
     return result.rows[0];
   }
 
   //  remarks: get prepared view tables by id
-  public async get_user_profile_by_id(id: string){
+  public async get_user_profile_by_id(id: string) {
     const result = await pool.query(
       `SELECT * FROM "view_user_profile"
-      WHERE "_id" = $1;`, [id]
-    )
+      WHERE "_id" = $1;`,
+      [id],
+    );
     return result.rows[0];
   }
 
@@ -94,18 +96,18 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
           email,
           _password,
           _password_confirm,
-          'candidate',
+          "candidate",
           candidate_id,
         ],
       );
-      await query_connector.query('COMMIT');
+      await query_connector.query("COMMIT");
       loggers.auth_logger.info(
         `[AuthRepository] succeed: new user and candidate records have been created successfully.`,
       );
       return result_user.rows[0];
     } catch (err) {
       //  remarks: error handling
-      await query_connector.query('ROLLBACK');
+      await query_connector.query("ROLLBACK");
       loggers.auth_logger.error(
         `[AuthRepository] error: failed to create user record with new candidate.`,
         err,
@@ -195,14 +197,14 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
         RETURNING *;`,
         [username, email, _password, _password_confirm, work_grade, staff_id],
       );
-      await query_connector.query('COMMIT');
+      await query_connector.query("COMMIT");
       loggers.auth_logger.info(
         `[AuthRepository] succeed: new user and staff records have been created successfully.`,
       );
       return result_user.rows[0];
     } catch (err) {
       //  remarks: error handling
-      await query_connector.query('ROLLBACK');
+      await query_connector.query("ROLLBACK");
       loggers.auth_logger.error(
         `[AuthRepository] error: failed to create user record with new staff.`,
         err,

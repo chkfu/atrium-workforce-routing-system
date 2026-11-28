@@ -1,14 +1,14 @@
-import bcrypt from 'bcrypt';
-import ValueError from '../../util/errors/ValueError';
-import loggers from '../../infra/loggers';
-import { PASSWORD_CHARSET_REGEX } from './constants';
-import jwt, { SignOptions } from 'jsonwebtoken';
-import { promisify } from 'util';
-import AuthError from '../../util/errors/AuthError';
-import { Request, Response } from 'express';
-import { TUserBase } from '../../util/types/schema_types';
-import UserService from '../service';
-import crypto from 'crypto';
+import bcrypt from "bcrypt";
+import ValueError from "../../util/errors/ValueError";
+import loggers from "../../infra/loggers";
+import { PASSWORD_CHARSET_REGEX } from "./constants";
+import jwt, { SignOptions } from "jsonwebtoken";
+import { promisify } from "util";
+import AuthError from "../../util/errors/AuthError";
+import { Request, Response } from "express";
+import { TUserBase } from "../../util/types/schema_types";
+import UserService from "../service";
+import crypto from "crypto";
 
 //  ==========  Password-related Methods  ==========
 
@@ -18,12 +18,12 @@ export async function validate_new_passwords(
   _password_confirm: string,
 ) {
   if (!_password || !_password_confirm) {
-    const err_msg = '[AuthService] error: new password is missing.';
+    const err_msg = "[AuthService] error: new password is missing.";
     loggers.auth_logger.error(err_msg);
     throw new ValueError(400, `${err_msg}`);
   }
   if (_password !== _password_confirm) {
-    const err_msg = '[AuthService] error: password not matched.';
+    const err_msg = "[AuthService] error: password not matched.";
     loggers.auth_logger.error(err_msg);
     throw new ValueError(400, `${err_msg}`);
   }
@@ -67,7 +67,7 @@ export async function hash_password_bcrypt(raw_password: string) {
     return await bcrypt.hash(raw_password, salt_rounds);
   } catch (err) {
     //  remarks: error handling
-    const err_msg = '[AuthService] error: failed to hash password.';
+    const err_msg = "[AuthService] error: failed to hash password.";
     loggers.auth_logger.error(`${err_msg}: ${err}`);
     throw new ValueError(400, `${err_msg}: ${err}`);
   }
@@ -85,35 +85,36 @@ export async function validate_password_bcrypt(
 export async function sign_jwt_token(id: number) {
   return await jwt.sign({ id }, process.env.JWT_SECRET as string, {
     //  learnt: the type is needed for env variables for specification
-    expiresIn: process.env.JWT_TOKEN_EXPIRED as SignOptions['expiresIn'],
+    expiresIn: process.env.JWT_TOKEN_EXPIRED as SignOptions["expiresIn"],
   });
 }
 
 //  learnt: set jwt token as cookie, enable client side to call
 export function set_cookie_token(res: Response, token: string) {
   try {
-    res.cookie('jwt', token, {
-    expires: new Date(
-      Date.now() + Number(process.env.JWT_COOKIE_EXPIRED) * 24 * 60 * 60 * 1000,
-    ),
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    //  leanrt: if lax, only enable request from same network domain
-    //  learnt: samesite: none, instruct cookie to be sent no matter it is CORS
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-  });
+    res.cookie("jwt", token, {
+      expires: new Date(
+        Date.now() +
+          Number(process.env.JWT_COOKIE_EXPIRED) * 24 * 60 * 60 * 1000,
+      ),
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      //  leanrt: if lax, only enable request from same network domain
+      //  learnt: samesite: none, instruct cookie to be sent no matter it is CORS
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    });
   } catch {
-    throw Error(`[AuthService] error: failed to clear cookie token.`)
+    throw Error(`[AuthService] error: failed to clear cookie token.`);
   }
 }
 
 //  remarks: clear jwt details for logout
 export function clear_cookie_token(res: Response) {
-  res.clearCookie('jwt', {
+  res.clearCookie("jwt", {
     httpOnly: true,
     //  remarks: refers to earlier comment at set_cookie_token about CORS
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
   });
 }
 
@@ -124,17 +125,17 @@ export function extract_token_from_header(req: Request) {
   let token: string | null = null;
   if (
     req.headers.authorization &&
-    req.headers.authorization.startsWith('Bearer')
+    req.headers.authorization.startsWith("Bearer")
   ) {
     //  remarks: token as 'Bearer 1a2b3c4d5e', extract the latter part
-    token = req.headers.authorization.split(' ')[1];
+    token = req.headers.authorization.split(" ")[1];
   } else if (req.cookies?.jwt) {
     //  remarks: check user stored token, with scenario which user has valid token at cookie
     token = req.cookies.jwt;
   }
   //  (b) case of missing token, and terminate
   if (!token) {
-    const err_msg = '[AuthController] error: require login for further access';
+    const err_msg = "[AuthController] error: require login for further access";
     loggers.auth_logger.error(err_msg);
     throw new AuthError(401, err_msg);
   }
@@ -161,7 +162,7 @@ export async function access_check_user_exist(
 ) {
   const user = await service_class.get_record_by_id(String(decoded.id));
   if (!user) {
-    const err_msg = '[AuthController] error: the target user is not existed.';
+    const err_msg = "[AuthController] error: the target user is not existed.";
     loggers.auth_logger.error(err_msg);
     throw new AuthError(401, err_msg);
   }
@@ -185,7 +186,7 @@ export function access_check_password_changed(
     new Date(decoded.iat * 1000) > new Date(user.pw_changed_at);
   if (result) {
     const err_msg =
-      '[AuthController] error: password changed, please login again';
+      "[AuthController] error: password changed, please login again";
     loggers.auth_logger.error(err_msg);
     throw new AuthError(401, err_msg);
   }
@@ -194,10 +195,10 @@ export function access_check_password_changed(
 //  remarks: handle_reset_password
 //  remarks: raw token is sent to the user, hashed token is stored in the database
 export function generate_password_reset_token() {
-  const reset_token = crypto.randomBytes(32).toString('hex');
+  const reset_token = crypto.randomBytes(32).toString("hex");
   const hashed_token = crypto
-    .createHash('sha256')
+    .createHash("sha256")
     .update(reset_token)
-    .digest('hex');
+    .digest("hex");
   return { reset_token, hashed_token };
 }

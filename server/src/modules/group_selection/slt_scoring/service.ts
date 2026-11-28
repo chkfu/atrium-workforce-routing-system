@@ -1,10 +1,6 @@
-import BaseService from '../../../core/BaseService';
-import SltScoreRepository from './repository';
-import {
-  TSltScoreBase,
-  TSchemaBase,
-} from '../../../util/types/schema_types';
-
+import BaseService from "../../../core/BaseService";
+import SltScoreRepository from "./repository";
+import { TSltScoreBase, TSchemaBase } from "../../../util/types/schema_types";
 
 //  Service class
 
@@ -12,7 +8,6 @@ class SltScoreService extends BaseService<
   TSltScoreBase & TSchemaBase,
   SltScoreRepository
 > {
-
   //  Constructor
   constructor(
     table: string,
@@ -25,9 +20,9 @@ class SltScoreService extends BaseService<
 
   //  Methods
 
-  public get_slt_score_desc = async(weight_id: number) => {
+  public get_slt_score_desc = async (weight_id: number) => {
     return this.repository.get_candidate_score_desc(weight_id);
-  }
+  };
 }
 
 //  Export

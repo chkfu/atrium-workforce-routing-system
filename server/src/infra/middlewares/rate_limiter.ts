@@ -17,16 +17,16 @@
         
 */
 
-import { Request, Response, NextFunction } from 'express';
-import rate_limit, { RateLimitRequestHandler } from 'express-rate-limit';
-import { RedisStore } from 'rate-limit-redis';
-import redis from '../database/redis';
-import AppError from '../../util/errors/AppError';
-import loggers from '../loggers';
+import { Request, Response, NextFunction } from "express";
+import rate_limit, { RateLimitRequestHandler } from "express-rate-limit";
+import { RedisStore } from "rate-limit-redis";
+import redis from "../database/redis";
+import AppError from "../../util/errors/AppError";
+import loggers from "../loggers";
 
 //  remarks: limiter to manage pending stage
 let limiter: RateLimitRequestHandler | null = null;
-const err_msg: string = '[SERVER] error: failed to support rate-limit.';
+const err_msg: string = "[SERVER] error: failed to support rate-limit.";
 
 export const rate_restriction = (
   req: Request,
@@ -50,7 +50,7 @@ export const init_rate_limiter = () => {
     max: 1000,
     windowMs: 60 * 60 * 1000,
     statusCode: 429, // remarks: 429 for too many requests
-    message: { status: 'failed', message: err_msg },
+    message: { status: "failed", message: err_msg },
     store: new RedisStore({
       sendCommand: (...args: string[]) => redis.sendCommand(args),
     }),

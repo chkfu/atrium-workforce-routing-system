@@ -1,6 +1,6 @@
-import http from 'http';
-import https from 'https';
-import logger from '../loggers';
+import http from "http";
+import https from "https";
+import logger from "../loggers";
 
 export const downtime = function (
   server: http.Server | https.Server | null,
@@ -17,7 +17,7 @@ export const downtime = function (
       process.exit(1);
     });
     setTimeout(() => {
-      logger.critical_logger.error('[SERVER] FORCE EXIT');
+      logger.critical_logger.error("[SERVER] FORCE EXIT");
       process.exit(1);
     }, 5000); // remarks: soft downtime with forceful exit, avoid zombie connections remained
   }

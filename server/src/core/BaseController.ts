@@ -9,9 +9,9 @@
   specifically disabled or altered.
 */
 
-import { RequestHandler, Request, Response, NextFunction } from 'express';
-import { handle_async } from '../infra/middlewares/handle_async';
-import BaseService from './BaseService';
+import { RequestHandler, Request, Response, NextFunction } from "express";
+import { handle_async } from "../infra/middlewares/handle_async";
+import BaseService from "./BaseService";
 
 //  Controller class
 
@@ -44,34 +44,31 @@ abstract class BaseController<T> {
   public get_record_batch = (): RequestHandler =>
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
       let sort_target = (req.query.sort_target as string) || null;
-      const sort_order = req.query.sort_order === 'true';
+      const sort_order = req.query.sort_order === "true";
       let page_current = req.query.page ? Number(req.query.page) : 1;
       let page_limit = req.query.limit ? Number(req.query.limit) : 20;
 
       // remarks: validate sort_target to prevent invalid column references
       if (
         sort_target &&
-        (sort_target === 'nan' ||
-          sort_target === 'NaN' ||
-          sort_target === 'undefined')
+        (sort_target === "nan" ||
+          sort_target === "NaN" ||
+          sort_target === "undefined")
       ) {
         sort_target = null;
       }
       const filter_params = Object.fromEntries(
-        Object.entries(req.query).filter(([key]) => key.startsWith('filter_')),
+        Object.entries(req.query).filter(([key]) => key.startsWith("filter_")),
       );
 
       const page_opts = { page_current: page_current, page_limit: page_limit };
       const sort_opts = { sort_target: sort_target, sort_order: sort_order };
       const filter_opts = { filter_params };
 
-      const result = await this.service.get_record_batch(
-        page_opts,
-        sort_opts,
-      );
+      const result = await this.service.get_record_batch(page_opts, sort_opts);
       //  normal response
       res.status(200).json({
-        status: 'success',
+        status: "success",
         count: result?.data.length,
         record_count: result.total_count,
         data: {
@@ -86,11 +83,11 @@ abstract class BaseController<T> {
   //  INPUT: id in req.params
   public get_record_by_id = (): RequestHandler =>
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
-      const id: string = req.params['id'] as string;
+      const id: string = req.params["id"] as string;
       const record = await this.service.get_record_by_id(id);
       //  normal response
       res.status(200).json({
-        status: 'success',
+        status: "success",
         count: 1,
         data: {
           record,
@@ -102,12 +99,12 @@ abstract class BaseController<T> {
   //  INPUT: col_key, col_val in req.params
   public get_record_column = (): RequestHandler =>
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
-      const col_key = req.params['col_key'] as Extract<keyof T, string>;
-      const col_val: string = req.params['col_val'] as string;
+      const col_key = req.params["col_key"] as Extract<keyof T, string>;
+      const col_val: string = req.params["col_val"] as string;
       const record = await this.service.get_record_by_column(col_key, col_val);
       //  normal response
       res.status(200).json({
-        status: 'success',
+        status: "success",
         count: 1,
         data: {
           record,
@@ -120,15 +117,15 @@ abstract class BaseController<T> {
   //  remarks: returns every matching record to detect duplicates
   public get_record_column_list = (): RequestHandler =>
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
-      const col_key = req.params['col_key'] as Extract<keyof T, string>;
-      const col_val: string = req.params['col_val'] as string;
+      const col_key = req.params["col_key"] as Extract<keyof T, string>;
+      const col_val: string = req.params["col_val"] as string;
       const records = await this.service.get_record_list_by_column(
         col_key,
         col_val,
       );
       //  normal response
       res.status(200).json({
-        status: 'success',
+        status: "success",
         count: records.length,
         data: {
           records,
@@ -146,7 +143,7 @@ abstract class BaseController<T> {
       const records = await this.service.create_record_batch(obj_arr);
       //  normal response
       res.status(201).json({
-        status: 'success',
+        status: "success",
         count: records.length,
         data: {
           records,
@@ -163,7 +160,7 @@ abstract class BaseController<T> {
       const records = await this.service.update_record_details_batch(req.body);
       //  normal response
       res.status(200).json({
-        status: 'success',
+        status: "success",
         count: records.length,
         data: {
           records,
@@ -179,7 +176,7 @@ abstract class BaseController<T> {
       const records = await this.service.update_record_active_batch(req.body);
       //  normal response
       res.status(200).json({
-        status: 'success',
+        status: "success",
         count: records.length,
         data: {
           records,
@@ -195,7 +192,7 @@ abstract class BaseController<T> {
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
       //  declarations
       const id_arr: string[] = req.body._ids.map((id: string | string[]) =>
-        typeof id === 'string' ? id : id[0],
+        typeof id === "string" ? id : id[0],
       );
       await this.service.remove_record_batch(id_arr);
       return res.status(204).send();

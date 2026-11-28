@@ -1,7 +1,7 @@
-import pool from '../../../infra/database/postgres';
-import BaseRepository from '../../../core/BaseRepository';
-import { TSltScoreBase, TSchemaBase } from '../../../util/types/schema_types';
-import ValueError from '../../../util/errors/ValueError';
+import pool from "../../../infra/database/postgres";
+import BaseRepository from "../../../core/BaseRepository";
+import { TSltScoreBase, TSchemaBase } from "../../../util/types/schema_types";
+import ValueError from "../../../util/errors/ValueError";
 
 //  Repository class
 
@@ -17,11 +17,11 @@ class SltScoreRepository extends BaseRepository<TSltScoreBase & TSchemaBase> {
 
   //  Methods
 
-  public get_candidate_score_desc = async(weight_id: number) => {
+  public get_candidate_score_desc = async (weight_id: number) => {
     const query = `SELECT * FROM view_select_scoring WHERE weight_id = $1 ORDER BY total_score DESC;`;
-    const result = await pool.query(query, [weight_id])
+    const result = await pool.query(query, [weight_id]);
     return result.rows;
-  }
+  };
 }
 
 //  Export

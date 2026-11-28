@@ -1,14 +1,24 @@
-import { Request } from 'express';
-import BaseService from '../../../core/BaseService';
-import SysUserRepository from './repository';
-import { TUserBase, TSchemaBase, TCandidateBase, TStaffBase } from '../../../util/types/schema_types';
-import { enum_user_role } from '../../../util/enums';
-import AppError from '../../../util/errors/AppError';
-import loggers from '../../../infra/loggers';
-import CandidateRepository from '../../group_candidate/candidates/repository';
-import StaffRepository from '../../group_department/staff/repository';
-import db_structure from '../../../util/config/db_structure';
-import { format_text, format_email, format_number, format_date } from '../../../util/types/type_formatter';
+import { Request } from "express";
+import BaseService from "../../../core/BaseService";
+import SysUserRepository from "./repository";
+import {
+  TUserBase,
+  TSchemaBase,
+  TCandidateBase,
+  TStaffBase,
+} from "../../../util/types/schema_types";
+import { enum_user_role } from "../../../util/enums";
+import AppError from "../../../util/errors/AppError";
+import loggers from "../../../infra/loggers";
+import CandidateRepository from "../../group_candidate/candidates/repository";
+import StaffRepository from "../../group_department/staff/repository";
+import db_structure from "../../../util/config/db_structure";
+import {
+  format_text,
+  format_email,
+  format_number,
+  format_date,
+} from "../../../util/types/type_formatter";
 
 //  Service class
 

@@ -1,7 +1,7 @@
-import pool from '../../../infra/database/postgres';
-import BaseRepository from '../../../core/BaseRepository';
-import { TSltWeightBase, TSchemaBase } from '../../../util/types/schema_types';
-import ValueError from '../../../util/errors/ValueError';
+import pool from "../../../infra/database/postgres";
+import BaseRepository from "../../../core/BaseRepository";
+import { TSltWeightBase, TSchemaBase } from "../../../util/types/schema_types";
+import ValueError from "../../../util/errors/ValueError";
 
 //  Repository class
 

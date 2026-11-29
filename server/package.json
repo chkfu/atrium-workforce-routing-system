@@ -13,9 +13,9 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test": "dotenv -e test.env -- jest --coverage=false",
+    "test:watch": "dotenv -e test.env -- jest --watch --coverage=false",
+    "test:coverage": "dotenv -e test.env -- jest --coverage"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",

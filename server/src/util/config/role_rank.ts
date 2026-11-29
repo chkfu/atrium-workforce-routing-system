@@ -1,4 +1,4 @@
-import { enum_user_role } from "../enums";
+import { enum_user_role } from '../enums';
 
 //  learnt: setup ranking system for role permission
 export const ROLE_RANK: Record<enum_user_role, number> = {

@@ -18,10 +18,10 @@
                  else take action as normal;
 */
 
-import BaseRepository from "./BaseRepository";
-import ValueError from "../util/errors/ValueError";
-import { TSchemaBase } from "../util/types/schema_types";
-import CacheService from "../infra/cache/CacheService";
+import BaseRepository from './BaseRepository';
+import ValueError from '../util/errors/ValueError';
+import { TSchemaBase } from '../util/types/schema_types';
+import CacheService from '../infra/cache/CacheService';
 
 //  Service class
 
@@ -38,7 +38,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
     table: string,
     columns: Extract<keyof T, string>[],
     primary_key: string,
-    repository: R,
+    repository: R
   ) {
     this.table = table;
     this.columns = columns;
@@ -56,16 +56,13 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
   //  remarks: redis action - update value, if items not found
   public async get_record_batch(
     page_opts: Record<string, number> = { page_current: 1, page_limit: 20 },
-    sort_opts: Record<string, any> = { sort_target: null, sort_order: true },
+    sort_opts: Record<string, any> = { sort_target: null, sort_order: true }
   ) {
     //  remarks: handling data types
     //  1. pagination-related
     const EXP_MAX_PAGE_LIMIT = Number(process.env.EXP_MAX_PAGE_LIMIT) || 100;
     let page_current: number = Math.max(1, Number(page_opts.page_current) || 1);
-    let page_limit: number = Math.min(
-      EXP_MAX_PAGE_LIMIT,
-      Number(page_opts.page_limit) || 20,
-    );
+    let page_limit: number = Math.min(EXP_MAX_PAGE_LIMIT, Number(page_opts.page_limit) || 20);
     const formatted_page_opts = {
       page_current: page_current,
       page_limit: page_limit,
@@ -74,9 +71,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
     let sort_target: string | null = null;
     if (sort_opts.sort_target) {
       const column_option = String(sort_opts.sort_target).trim();
-      sort_target = this.columns.includes(
-        column_option as Extract<keyof T, string>,
-      )
+      sort_target = this.columns.includes(column_option as Extract<keyof T, string>)
         ? column_option
         : null;
     }
@@ -99,14 +94,11 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
       formatted_page_opts,
       formatted_sort_opts,
       formatted_filter_opts,
-      filter_criteria,
+      filter_criteria
     );
     //  error handling
     if (result === null || result === undefined)
-      throw new ValueError(
-        404,
-        `[${this.table.toUpperCase()}] error: no record is found.`,
-      );
+      throw new ValueError(404, `[${this.table.toUpperCase()}] error: no record is found.`);
     return result;
   }
 
@@ -125,10 +117,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
     //  error handling
     const result = await this.repository.get_record_by_id(id);
     if (result === null || result === undefined)
-      throw new ValueError(
-        404,
-        `[${this.table.toUpperCase()}] error: no record is found.`,
-      );
+      throw new ValueError(404, `[${this.table.toUpperCase()}] error: no record is found.`);
     //  update cache
     await this.cache_service.set_cache(cached_key, result);
     return result;
@@ -138,14 +127,11 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
   //  INPUT: column key (must be a known column or primary key), value to match
   public get_record_by_column = async (
     col_key: Extract<keyof (T & TSchemaBase), string>,
-    col_val: string,
+    col_val: string
   ) => {
     const result = await this.repository.get_record_by_column(col_key, col_val);
     if (result === null || result === undefined)
-      throw new ValueError(
-        404,
-        `[${this.table.toUpperCase()}] error: no record is found.`,
-      );
+      throw new ValueError(404, `[${this.table.toUpperCase()}] error: no record is found.`);
     return result;
   };
 
@@ -153,7 +139,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
   //  INPUT: column key (must be a known column or primary key), value to match
   public get_record_list_by_column = async (
     col_key: Extract<keyof (T & TSchemaBase), string>,
-    col_val: string,
+    col_val: string
   ) => {
     return await this.repository.get_record_list_by_column(col_key, col_val);
   };
@@ -170,7 +156,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
     if (!Array.isArray(obj_arr)) {
       throw new ValueError(
         400,
-        `[${this.table.toUpperCase()}] error: invalid input - expected array.`,
+        `[${this.table.toUpperCase()}] error: invalid input - expected array.`
       );
     }
     return await this.cache_service.handle_lock(
@@ -182,34 +168,29 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
           //  learnt: clear the type with unknown first, then exercise the omit type
           obj_arr.map(async (el: any) => {
             const new_item = Object.fromEntries(
-              this.columns
-                .filter((key) => el[key] !== undefined)
-                .map((key) => [key, el[key]]),
+              this.columns.filter((key) => el[key] !== undefined).map((key) => [key, el[key]])
             ) as unknown as Omit<T, keyof TSchemaBase>;
             // reamrks: put the new string into service function to proceed
             return this.repository.create_record_single(new_item);
-          }),
+          })
         );
         //  error handling
         if (result === null || result === undefined || result.length < 1) {
-          throw new ValueError(
-            404,
-            `[${this.table.toUpperCase()}] error: no record is found.`,
-          );
+          throw new ValueError(404, `[${this.table.toUpperCase()}] error: no record is found.`);
         }
         //  remove cache: clear all pagination variants and individual record caches
         await this.cache_service.del_cache_by_pattern(
-          this.cache_service.create_key(this.table, "*"),
+          this.cache_service.create_key(this.table, '*')
         );
         const ids = result.map((item) => item[this.primary_key]);
         await Promise.all(
           ids.map((id) => {
             const key: string = this.cache_service.create_key(this.table, id);
             return this.cache_service.del_cache(key);
-          }),
+          })
         );
         return result;
-      },
+      }
     );
   };
 
@@ -218,53 +199,35 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
   //  PATCH  /api/v1/{table_name}
   //  INPUT: array of id strings, single input for each column update (enable null)
   //  remarks: redis action - remove outdated records
-  public update_record_details_batch = async (
-    req_body: Record<string, any>,
-  ) => {
-    return await this.cache_service.handle_lock(
-      this.table,
-      this.table,
-      async () => {
-        //  remarks: deduplicate ids into an array
-        const id_arr: string[] = Array.from(
-          new Set(
-            req_body._ids.map((id: string | string[]) =>
-              typeof id === "string" ? id : id[0],
-            ),
-          ),
-        );
-        //  learnt: get the update values; null means keep existing value
-        const update_data = Object.fromEntries(
-          //  remarks: enable leaving empty or null for unchanged, with sql `COALESCE`
-          this.columns.map((key) => [key, req_body[key] ?? null]),
-        );
+  public update_record_details_batch = async (req_body: Record<string, any>) => {
+    return await this.cache_service.handle_lock(this.table, this.table, async () => {
+      //  remarks: deduplicate ids into an array
+      const id_arr: string[] = Array.from(
+        new Set(req_body._ids.map((id: string | string[]) => (typeof id === 'string' ? id : id[0])))
+      );
+      //  learnt: get the update values; null means keep existing value
+      const update_data = Object.fromEntries(
+        //  remarks: enable leaving empty or null for unchanged, with sql `COALESCE`
+        this.columns.map((key) => [key, req_body[key] ?? null])
+      );
 
-        const result = await this.repository.update_record_details_batch(
-          id_arr,
-          update_data,
-        );
+      const result = await this.repository.update_record_details_batch(id_arr, update_data);
 
-        //  error handling
-        if (result === null || result === undefined || result.length < 1) {
-          throw new ValueError(
-            404,
-            `[${this.table.toUpperCase()}] error: no record is found.`,
-          );
-        }
-        //  removed cache: clear all pagination variants and individual record caches
-        await this.cache_service.del_cache_by_pattern(
-          this.cache_service.create_key(this.table, "*"),
-        );
-        await Promise.all(
-          id_arr.map((id) => {
-            const key: string = this.cache_service.create_key(this.table, id);
-            return this.cache_service.del_cache(key);
-          }),
-        );
+      //  error handling
+      if (result === null || result === undefined || result.length < 1) {
+        throw new ValueError(404, `[${this.table.toUpperCase()}] error: no record is found.`);
+      }
+      //  removed cache: clear all pagination variants and individual record caches
+      await this.cache_service.del_cache_by_pattern(this.cache_service.create_key(this.table, '*'));
+      await Promise.all(
+        id_arr.map((id) => {
+          const key: string = this.cache_service.create_key(this.table, id);
+          return this.cache_service.del_cache(key);
+        })
+      );
 
-        return result;
-      },
-    );
+      return result;
+    });
   };
 
   //  PATCH /api/v1/{table_name}/activation
@@ -272,51 +235,39 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
   //  remarks: for recovery for inactive records for flexibility
   //  remarks: redis action - remove outdated records
   public update_record_active_batch = async (req_body: any) => {
-    return await this.cache_service.handle_lock(
-      this.table,
-      this.table,
-      async () => {
-        //  declarations
-        const id_arr: string[] = req_body._ids.map((id: string | string[]) =>
-          typeof id === "string" ? id : id[0],
+    return await this.cache_service.handle_lock(this.table, this.table, async () => {
+      //  declarations
+      const id_arr: string[] = req_body._ids.map((id: string | string[]) =>
+        typeof id === 'string' ? id : id[0]
+      );
+      const id_set: Set<string> = new Set(id_arr);
+      const is_active: boolean | null = req_body.is_active ?? null;
+      //  error handling
+      if (is_active == null) {
+        throw new ValueError(
+          400,
+          `[${this.table.toUpperCase()}] error: invalid value input of req.body.is_active.`
         );
-        const id_set: Set<string> = new Set(id_arr);
-        const is_active: boolean | null = req_body.is_active ?? null;
-        //  error handling
-        if (is_active == null) {
-          throw new ValueError(
-            400,
-            `[${this.table.toUpperCase()}] error: invalid value input of req.body.is_active.`,
-          );
-        }
-        // remarks: update is_active as true
-        const result = await this.repository.update_record_active_batch(
-          Array.from(id_set),
-          is_active,
-        );
-        //  error handling
-        if (result === null || result === undefined || result.length < 1) {
-          throw new ValueError(
-            404,
-            `[${this.table.toUpperCase()}] error: no record is found.`,
-          );
-        }
-        //  removed cache: clear all pagination variants and individual record caches
-        await this.cache_service.del_cache_by_pattern(
-          this.cache_service.create_key(this.table, "*"),
-        );
-        await Promise.all(
-          Array.from(id_set).map((id) => {
-            const cached_key: string = this.cache_service.create_key(
-              this.table,
-              id,
-            );
-            return this.cache_service.del_cache(cached_key);
-          }),
-        );
-        return result;
-      },
-    );
+      }
+      // remarks: update is_active as true
+      const result = await this.repository.update_record_active_batch(
+        Array.from(id_set),
+        is_active
+      );
+      //  error handling
+      if (result === null || result === undefined || result.length < 1) {
+        throw new ValueError(404, `[${this.table.toUpperCase()}] error: no record is found.`);
+      }
+      //  removed cache: clear all pagination variants and individual record caches
+      await this.cache_service.del_cache_by_pattern(this.cache_service.create_key(this.table, '*'));
+      await Promise.all(
+        Array.from(id_set).map((id) => {
+          const cached_key: string = this.cache_service.create_key(this.table, id);
+          return this.cache_service.del_cache(cached_key);
+        })
+      );
+      return result;
+    });
   };
 
   //  4.  DELETE methods
@@ -326,36 +277,23 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
   //  remarks: for forceful delete [for system admin only]
   //  remarks: redis action - remove outdated records
   public remove_record_batch = async (id_arr: string[]) => {
-    return await this.cache_service.handle_lock(
-      this.table,
-      this.table,
-      async () => {
-        //  declarations
-        const id_set: Set<string> = new Set(id_arr);
-        //  remove cache: clear all pagination variants and individual record caches
-        await this.cache_service.del_cache_by_pattern(
-          this.cache_service.create_key(this.table, "*"),
-        );
-        await Promise.all(
-          id_arr.map((id) =>
-            this.cache_service.del_cache(
-              this.cache_service.create_key(this.table, id),
-            ),
-          ),
-        );
-        //  error handling
-        const result = await this.repository.remove_record_batch(
-          Array.from(id_set),
-        );
-        if (result === null || result === undefined || result.length < 1) {
-          throw new ValueError(
-            404,
-            `[${this.table.toUpperCase()}] error: no record is found.`,
-          );
-        }
-        return result;
-      },
-    );
+    return await this.cache_service.handle_lock(this.table, this.table, async () => {
+      //  declarations
+      const id_set: Set<string> = new Set(id_arr);
+      //  remove cache: clear all pagination variants and individual record caches
+      await this.cache_service.del_cache_by_pattern(this.cache_service.create_key(this.table, '*'));
+      await Promise.all(
+        id_arr.map((id) =>
+          this.cache_service.del_cache(this.cache_service.create_key(this.table, id))
+        )
+      );
+      //  error handling
+      const result = await this.repository.remove_record_batch(Array.from(id_set));
+      if (result === null || result === undefined || result.length < 1) {
+        throw new ValueError(404, `[${this.table.toUpperCase()}] error: no record is found.`);
+      }
+      return result;
+    });
   };
 
   //  DELETE  /api/v1/{table_name}/empty
@@ -363,18 +301,12 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
   //  remarks: return to empty table [for system admin only]
   //  remarks: redis action - remove outdated records
   public empty_record_all = async () => {
-    return await this.cache_service.handle_lock(
-      this.table,
-      this.table,
-      async () => {
-        //  remove cache
-        await this.cache_service.del_cache(
-          this.cache_service.create_key(this.table),
-        );
-        //  error handling
-        return await this.repository.empty_record_all();
-      },
-    );
+    return await this.cache_service.handle_lock(this.table, this.table, async () => {
+      //  remove cache
+      await this.cache_service.del_cache(this.cache_service.create_key(this.table));
+      //  error handling
+      return await this.repository.empty_record_all();
+    });
   };
 }
 //  Export

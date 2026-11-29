@@ -8,10 +8,10 @@
   for their affiliated table.
 */
 
-import pool from "../infra/database/postgres";
-import KeyError from "../util/errors/KeyError";
-import ValueError from "../util/errors/ValueError";
-import { TSchemaBase } from "../util/types/schema_types";
+import pool from '../infra/database/postgres';
+import KeyError from '../util/errors/KeyError';
+import ValueError from '../util/errors/ValueError';
+import { TSchemaBase } from '../util/types/schema_types';
 
 /*
   learnt: 
@@ -32,11 +32,7 @@ abstract class BaseRepository<T> {
   protected primary_key: string;
 
   //  2.  Constructor
-  constructor(
-    table: string,
-    columns: Extract<keyof T, string>[],
-    primary_key: string = "_id",
-  ) {
+  constructor(table: string, columns: Extract<keyof T, string>[], primary_key: string = '_id') {
     this.table = table;
     this.columns = columns;
     this.primary_key = primary_key;
@@ -59,30 +55,28 @@ abstract class BaseRepository<T> {
     page_opts: Record<string, number> = { page_current: 1, page_limit: 20 },
     sort_opts: Record<string, any> = { sort_target: null, sort_order: true },
     filter_opts: Record<string, any> = {},
-    filter_criteria: Record<string, Record<string, any>> = {},
+    filter_criteria: Record<string, Record<string, any>> = {}
   ) {
     //  error handling
     //  learnt: required to convert into recognise type for column name string
     //          _id can only being recognised as this.primary_key
     //          system columns (created_at, updated_at, is_active) are allowed by default
-    const system_columns = ["created_at", "updated_at", "is_active"];
+    const system_columns = ['created_at', 'updated_at', 'is_active'];
     if (
       sort_opts.sort_target !== null &&
       sort_opts.sort_target !== this.primary_key &&
-      !this.columns.includes(
-        sort_opts.sort_target as Extract<keyof T, string>,
-      ) &&
+      !this.columns.includes(sort_opts.sort_target as Extract<keyof T, string>) &&
       !system_columns.includes(sort_opts.sort_target)
     ) {
       throw new ValueError(
         400,
-        `[${this.table.toUpperCase()}] error: the provided column ${sort_opts.sort_target} is not found.`,
+        `[${this.table.toUpperCase()}] error: the provided column ${sort_opts.sort_target} is not found.`
       );
     }
     if (sort_opts.sort_target != null && sort_opts.sort_order == null) {
       throw new ValueError(
         400,
-        `[${this.table.toUpperCase()}] error: sorted order is not provided.`,
+        `[${this.table.toUpperCase()}] error: sorted order is not provided.`
       );
     }
 
@@ -104,52 +98,46 @@ abstract class BaseRepository<T> {
         if (!criteria || val === null) return;
 
         //  1. similarity check
-        if (criteria.type === "like") {
+        if (criteria.type === 'like') {
           const condition: string[] = criteria.column.map((col: string) => {
             parameters.push(`%${val}%`);
             return `"${col}" ILIKE $${parameter_count++}`;
           });
-          query_str_list.push(`(${condition.join(" OR ")})`);
+          query_str_list.push(`(${condition.join(' OR ')})`);
         }
 
         //  2. matching check
-        else if (criteria.type === "equal") {
-          const condition: string[] = (criteria.column as string[]).map(
-            (col: string) => {
-              parameters.push(val);
-              return `"${col}" = $${parameter_count++}`;
-            },
-          );
-          query_str_list.push(`(${condition.join(" OR ")})`);
+        else if (criteria.type === 'equal') {
+          const condition: string[] = (criteria.column as string[]).map((col: string) => {
+            parameters.push(val);
+            return `"${col}" = $${parameter_count++}`;
+          });
+          query_str_list.push(`(${condition.join(' OR ')})`);
         }
 
         //  3. range
-        else if (criteria.type === "larger_than") {
-          const condition: string[] = (criteria.column as string[]).map(
-            (col: string) => {
-              parameters.push(val);
-              return `"${col}" >= $${parameter_count++}`;
-            },
-          );
-          query_str_list.push(`(${condition.join(" OR ")})`);
-        } else if (criteria.type === "smaller_than") {
-          const condition: string[] = (criteria.column as string[]).map(
-            (col: string) => {
-              parameters.push(val);
-              return `"${col}" <= $${parameter_count++}`;
-            },
-          );
-          query_str_list.push(`(${condition.join(" OR ")})`);
+        else if (criteria.type === 'larger_than') {
+          const condition: string[] = (criteria.column as string[]).map((col: string) => {
+            parameters.push(val);
+            return `"${col}" >= $${parameter_count++}`;
+          });
+          query_str_list.push(`(${condition.join(' OR ')})`);
+        } else if (criteria.type === 'smaller_than') {
+          const condition: string[] = (criteria.column as string[]).map((col: string) => {
+            parameters.push(val);
+            return `"${col}" <= $${parameter_count++}`;
+          });
+          query_str_list.push(`(${condition.join(' OR ')})`);
         }
       });
 
       if (query_str_list.length > 0) {
-        query_str += ` WHERE ${query_str_list.join(" AND ")}`;
+        query_str += ` WHERE ${query_str_list.join(' AND ')}`;
       }
     }
 
     //  2. manage sorting
-    let rank_order: string = sort_opts.sort_order ? "ASC" : "DESC";
+    let rank_order: string = sort_opts.sort_order ? 'ASC' : 'DESC';
     if (sort_opts.sort_target) {
       query_str += ` ORDER BY "is_active" DESC, "${sort_opts.sort_target}" ${rank_order}, "_id" ${rank_order}`;
     } else {
@@ -160,7 +148,7 @@ abstract class BaseRepository<T> {
     //  remarks: default page and limit has been set at controller
     let page_offset = (page_opts.page_current - 1) * page_opts.page_limit;
     query_str += ` LIMIT ${page_opts.page_limit} OFFSET ${page_offset}`;
-    query_str += ";";
+    query_str += ';';
 
     //  querying
     const result = await pool.query(query_str, parameters);
@@ -186,20 +174,19 @@ abstract class BaseRepository<T> {
   //  INPUT: column key (must be a known column or primary key), value to match
   public get_record_by_column = async (
     col_key: Extract<keyof (T & TSchemaBase), string>,
-    col_val: string,
+    col_val: string
   ) => {
     //  validation: whitelist columns to prevent sql injection via column name
     if (col_key !== this.primary_key && !this.columns.includes(col_key)) {
       throw new KeyError(
         400,
-        `[${this.table.toUpperCase()}] error: the provided column ${col_key} is not found.`,
+        `[${this.table.toUpperCase()}] error: the provided column ${col_key} is not found.`
       );
     }
     //  querying
-    const result = await pool.query(
-      `SELECT * FROM "${this.table}" WHERE "${col_key}" = $1;`,
-      [col_val],
-    );
+    const result = await pool.query(`SELECT * FROM "${this.table}" WHERE "${col_key}" = $1;`, [
+      col_val,
+    ]);
     return result.rows[0];
   };
 
@@ -207,20 +194,19 @@ abstract class BaseRepository<T> {
   //  INPUT: column key (must be a known column or primary key), value to match
   public get_record_list_by_column = async (
     col_key: Extract<keyof (T & TSchemaBase), string>,
-    col_val: string,
+    col_val: string
   ) => {
     //  validation: whitelist columns to prevent sql injection via column name
     if (col_key !== this.primary_key && !this.columns.includes(col_key)) {
       throw new KeyError(
         400,
-        `[${this.table.toUpperCase()}] error: the provided column ${col_key} is not found.`,
+        `[${this.table.toUpperCase()}] error: the provided column ${col_key} is not found.`
       );
     }
     //  querying
-    const result = await pool.query(
-      `SELECT * FROM "${this.table}" WHERE "${col_key}" = $1;`,
-      [col_val],
-    );
+    const result = await pool.query(`SELECT * FROM "${this.table}" WHERE "${col_key}" = $1;`, [
+      col_val,
+    ]);
     return result.rows;
   };
 
@@ -233,7 +219,7 @@ abstract class BaseRepository<T> {
     if (!data)
       throw new ValueError(
         400,
-        `[${this.table}] error: failed to create new record with missing input details.`,
+        `[${this.table}] error: failed to create new record with missing input details.`
       );
 
     //  declaration
@@ -245,18 +231,14 @@ abstract class BaseRepository<T> {
       if (!this.columns.includes(key as Extract<keyof T, string>)) {
         throw new KeyError(
           400,
-          `[${this.table.toUpperCase()}] error: the provided column ${key} is not found.`,
+          `[${this.table.toUpperCase()}] error: the provided column ${key} is not found.`
         );
       }
     });
     //  building query string
-    const columns = key_arr.map((key: string) => `"${key}"`).join(", ");
-    const placeholders = key_arr
-      .map((_, index: number) => `$${index + 1}`)
-      .join(", ");
-    const values = key_arr.map(
-      (key: string) => (data as Record<string, any>)[key],
-    );
+    const columns = key_arr.map((key: string) => `"${key}"`).join(', ');
+    const placeholders = key_arr.map((_, index: number) => `$${index + 1}`).join(', ');
+    const values = key_arr.map((key: string) => (data as Record<string, any>)[key]);
     //  querying
     const query = `
     INSERT INTO "${this.table}"
@@ -279,13 +261,13 @@ abstract class BaseRepository<T> {
     const val_arr: any[] = Object.values(data);
     const id_placeholder: string = id_arr
       .map((_, index: number) => `$${key_arr.length + 1 + index}`)
-      .join(", ");
+      .join(', ');
     //  validation: whitelist columns
     key_arr.forEach((key: string) => {
       if (!this.columns.includes(key as Extract<keyof T, string>)) {
         throw new KeyError(
           400,
-          `[${this.table.toUpperCase()}] error: the provided column ${key} is not found.`,
+          `[${this.table.toUpperCase()}] error: the provided column ${key} is not found.`
         );
       }
     });
@@ -295,41 +277,33 @@ abstract class BaseRepository<T> {
         UPDATE "${this.table}"
         SET
           ${key_arr
-            .map(
-              (key: string, index: number) =>
-                `"${key}" = COALESCE($${index + 1}, "${key}")`,
-            )
-            .join(", ")},
+            .map((key: string, index: number) => `"${key}" = COALESCE($${index + 1}, "${key}")`)
+            .join(', ')},
           "updated_at" = CURRENT_TIMESTAMP
         WHERE ${this.primary_key} IN (${id_placeholder})
         RETURNING *;
       `,
-      [...val_arr, ...id_arr],
+      [...val_arr, ...id_arr]
     );
     return result.rows;
   };
 
   //  remarks: UPDATE is_active for single or multiple records
   //  INPUT: array of stringify id, boolean for is_active
-  public update_record_active_batch = async (
-    id_arr: string[],
-    status: boolean,
-  ) => {
+  public update_record_active_batch = async (id_arr: string[], status: boolean) => {
     //  error handling
     if (!id_arr || status == null)
       throw new ValueError(
         400,
-        `[${this.table.toUpperCase()}] error: failed to update without required information provided.`,
+        `[${this.table.toUpperCase()}] error: failed to update without required information provided.`
       );
     if (id_arr.length < 1)
       throw new ValueError(
         400,
-        `[${this.table.toUpperCase()}] error: failed to update with missing id.`,
+        `[${this.table.toUpperCase()}] error: failed to update with missing id.`
       );
     //  querying
-    const placeholders = id_arr
-      .map((_, index: number) => `$${index + 2}`)
-      .join(", ");
+    const placeholders = id_arr.map((_, index: number) => `$${index + 2}`).join(', ');
     const result = await pool.query(
       `UPDATE "${this.table}"
         SET 
@@ -337,7 +311,7 @@ abstract class BaseRepository<T> {
           updated_at = CURRENT_TIMESTAMP
         WHERE ${this.primary_key} IN (${placeholders})
         RETURNING *;`,
-      [status, ...id_arr],
+      [status, ...id_arr]
     );
     return result.rows.length === 1 ? result.rows[0] : result.rows;
   };
@@ -347,12 +321,10 @@ abstract class BaseRepository<T> {
   //  remarks: DELETE multiple records by id
   //  INPUT: array of stringified id
   public remove_record_batch = async (id_arr: string[]) => {
-    const placeholders = id_arr
-      .map((_, index: number) => `$${index + 1}`)
-      .join(", ");
+    const placeholders = id_arr.map((_, index: number) => `$${index + 1}`).join(', ');
     const result = await pool.query(
       `DELETE FROM "${this.table}" WHERE "${this.primary_key}" IN (${placeholders}) RETURNING *;`,
-      id_arr,
+      id_arr
     );
     return result.rows.length === 1 ? result.rows[0] : result.rows;
   };

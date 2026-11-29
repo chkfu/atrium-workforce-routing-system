@@ -1,5 +1,5 @@
-import BaseRepository from "../../../core/BaseRepository";
-import { TStaffBase, TSchemaBase } from "../../../util/types/schema_types";
+import BaseRepository from '../../../core/BaseRepository';
+import { TStaffBase, TSchemaBase } from '../../../util/types/schema_types';
 
 //  Repository class
 
@@ -8,7 +8,7 @@ class StaffRepository extends BaseRepository<TStaffBase & TSchemaBase> {
   constructor(
     table: string,
     columns: Extract<keyof (TStaffBase & TSchemaBase), string>[],
-    primary_key: string,
+    primary_key: string
   ) {
     super(table, columns, primary_key);
   }

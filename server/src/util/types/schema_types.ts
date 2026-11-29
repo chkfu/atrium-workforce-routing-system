@@ -6,12 +6,7 @@
   better maintenance.
 */
 
-import {
-  enum_gender,
-  enum_user_role,
-  enum_prob_status,
-  enum_hire_decision,
-} from "../enums";
+import { enum_gender, enum_user_role, enum_prob_status, enum_hire_decision } from '../enums';
 
 //  1.  Core tables
 

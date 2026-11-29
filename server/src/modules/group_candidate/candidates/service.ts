@@ -1,20 +1,20 @@
-import { Request } from "express";
-import BaseService from "../../../core/BaseService";
-import CandidateRepository from "./repository";
-import { TCandidateBase, TSchemaBase } from "../../../util/types/schema_types";
-import { filter_criteria } from "../../../util/yup/validate_criteria";
-import { ValueError } from "../../../util/errors/ValueError";
-import AppError from "../../../util/errors/AppError";
-import loggers from "../../../infra/loggers";
+import { Request } from 'express';
+import BaseService from '../../../core/BaseService';
+import CandidateRepository from './repository';
+import { TCandidateBase, TSchemaBase } from '../../../util/types/schema_types';
+import { filter_criteria } from '../../../util/yup/validate_criteria';
+import { ValueError } from '../../../util/errors/ValueError';
+import AppError from '../../../util/errors/AppError';
+import loggers from '../../../infra/loggers';
 import {
   format_boolean,
   format_date,
   format_email,
   format_enum,
   format_text,
-} from "../../../util/types/type_formatter";
-import { enum_gender_obj, enum_prob_status_obj } from "../../../util/enums";
-import { handle_async } from "../../../infra/middlewares/handle_async";
+} from '../../../util/types/type_formatter';
+import { enum_gender_obj, enum_prob_status_obj } from '../../../util/enums';
+import { handle_async } from '../../../infra/middlewares/handle_async';
 
 //  Service class
 
@@ -24,7 +24,7 @@ class CandidateService extends BaseService<TCandidateBase & TSchemaBase> {
     table: string,
     columns: Extract<keyof (TCandidateBase & TSchemaBase), string>[],
     primary_key: string,
-    repository?: CandidateRepository,
+    repository?: CandidateRepository
   ) {
     if (!repository) {
       repository = new CandidateRepository(table, columns, primary_key);
@@ -43,16 +43,13 @@ class CandidateService extends BaseService<TCandidateBase & TSchemaBase> {
   public async get_record_batch(
     page_opts: Record<string, number> = { page_current: 1, page_limit: 20 },
     sort_opts: Record<string, any> = { sort_target: null, sort_order: true },
-    filter_opts: Record<string, any> = {},
+    filter_opts: Record<string, any> = {}
   ) {
     //  remarks: handling data types
     //  1. pagination-related
     const MAX_PAGE_LIMIT = 100;
     let page_current: number = Math.max(1, Number(page_opts.page_current) || 1);
-    let page_limit: number = Math.min(
-      MAX_PAGE_LIMIT,
-      Number(page_opts.page_limit) || 20,
-    );
+    let page_limit: number = Math.min(MAX_PAGE_LIMIT, Number(page_opts.page_limit) || 20);
     const formatted_page_opts = {
       page_current: page_current,
       page_limit: page_limit,
@@ -62,9 +59,7 @@ class CandidateService extends BaseService<TCandidateBase & TSchemaBase> {
     let sort_target: string | null = null;
     if (sort_opts.sort_target) {
       const column_option = String(sort_opts.sort_target).trim();
-      sort_target = (this.columns as string[]).includes(column_option)
-        ? column_option
-        : null;
+      sort_target = (this.columns as string[]).includes(column_option) ? column_option : null;
     }
     const sort_order = Boolean(sort_opts.sort_order) ?? true;
     const formatted_sort_opts = {
@@ -78,10 +73,7 @@ class CandidateService extends BaseService<TCandidateBase & TSchemaBase> {
       name: format_text(filter_params.filter_name),
       email: format_email(filter_params.filter_email),
       gender: format_enum(filter_params.filter_gender, enum_gender_obj),
-      prob_status: format_enum(
-        filter_params.filter_prob_status,
-        enum_prob_status_obj,
-      ),
+      prob_status: format_enum(filter_params.filter_prob_status, enum_prob_status_obj),
       is_active: format_boolean(filter_params.filter_is_active),
       created_from: format_date(filter_params.filter_created_from),
       created_to: format_date(filter_params.filter_created_to),
@@ -93,8 +85,7 @@ class CandidateService extends BaseService<TCandidateBase & TSchemaBase> {
     if (
       (formatted_filter_opts.created_from &&
         formatted_filter_opts.created_to &&
-        formatted_filter_opts.created_from >
-          formatted_filter_opts.created_to) ||
+        formatted_filter_opts.created_from > formatted_filter_opts.created_to) ||
       (formatted_filter_opts.updated_from &&
         formatted_filter_opts.updated_to &&
         formatted_filter_opts.updated_from > formatted_filter_opts.updated_to)
@@ -111,14 +102,11 @@ class CandidateService extends BaseService<TCandidateBase & TSchemaBase> {
       formatted_page_opts,
       formatted_sort_opts,
       formatted_filter_opts,
-      filter_criteria,
+      filter_criteria
     );
     //  error handling - only throw if result itself is invalid, not when data is empty
     if (result === null || result === undefined)
-      throw new ValueError(
-        404,
-        `[${this.table.toUpperCase()}] error: no record is found.`,
-      );
+      throw new ValueError(404, `[${this.table.toUpperCase()}] error: no record is found.`);
     return result;
   }
 }

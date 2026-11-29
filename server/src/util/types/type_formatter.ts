@@ -1,15 +1,15 @@
-import { LargeNumberLike } from "node:crypto";
+import { LargeNumberLike } from 'node:crypto';
 
 //  remarks: normal text
 export const format_text = (str: any): string | null => {
   if (!str) return null;
-  return String(str).trim().replace(/\s+/g, " ").toLowerCase();
+  return String(str).trim().replace(/\s+/g, ' ').toLowerCase();
 };
 
 //  remarks: email address
 export const format_email = (str: any): string | null => {
   if (!str) return null;
-  return String(str).trim().toLowerCase().replace(/\s/g, "");
+  return String(str).trim().toLowerCase().replace(/\s/g, '');
 };
 
 //  remarks: enum matching
@@ -24,7 +24,7 @@ export const format_enum = (str: any, valid_enums: string[]): string | null => {
 export const format_number = (
   str: any,
   limit?: number,
-  type: string = "integer",
+  type: string = 'integer'
 ): number | null => {
   if (!str && str !== 0) return null;
   const match = String(str).match(/^-?\d+(?:\.\d+)?$/);
@@ -33,7 +33,7 @@ export const format_number = (
   let num = parseFloat(match[0]);
   if (limit !== undefined && num > limit) return null;
   //  remarks: rounding number
-  if (type === "integer") num = Math.floor(num);
+  if (type === 'integer') num = Math.floor(num);
   else num = parseFloat(num.toFixed(2));
   return num;
 };
@@ -42,8 +42,8 @@ export const format_number = (
 export const format_boolean = (str: any): boolean | null => {
   if (!str) return null;
   const formatted = String(str).trim().toLowerCase();
-  if (formatted === "true") return true;
-  if (formatted === "false") return false;
+  if (formatted === 'true') return true;
+  if (formatted === 'false') return false;
   return null;
 };
 

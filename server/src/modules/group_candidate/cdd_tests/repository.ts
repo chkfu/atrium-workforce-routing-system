@@ -1,6 +1,6 @@
-import BaseRepository from "../../../core/BaseRepository";
-import { TCddTestBase, TSchemaBase } from "../../../util/types/schema_types";
-import pool from "../../../infra/database/postgres";
+import BaseRepository from '../../../core/BaseRepository';
+import { TCddTestBase, TSchemaBase } from '../../../util/types/schema_types';
+import pool from '../../../infra/database/postgres';
 
 //  Repository class
 
@@ -9,7 +9,7 @@ class CddTestRepository extends BaseRepository<TCddTestBase & TSchemaBase> {
   constructor(
     table: string,
     columns: Extract<keyof (TCddTestBase & TSchemaBase), string>[],
-    primary_key: string,
+    primary_key: string
   ) {
     super(table, columns, primary_key);
   }

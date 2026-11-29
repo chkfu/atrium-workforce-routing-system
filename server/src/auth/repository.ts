@@ -1,7 +1,7 @@
-import BaseRepository from "../core/BaseRepository";
-import { TUserBase, TSchemaBase } from "../util/types/schema_types";
-import pool from "../infra/database/postgres";
-import loggers from "../infra/loggers";
+import BaseRepository from '../core/BaseRepository';
+import { TUserBase, TSchemaBase } from '../util/types/schema_types';
+import pool from '../infra/database/postgres';
+import loggers from '../infra/loggers';
 
 // Repository class
 
@@ -10,7 +10,7 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
   constructor(
     table: string,
     columns: Extract<keyof (TUserBase & TSchemaBase), string>[],
-    primary_key: string,
+    primary_key: string
   ) {
     super(table, columns, primary_key);
   }
@@ -24,7 +24,7 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
     const result = await pool.query(
       `SELECT * FROM "view_user_profile"
       WHERE "username" = $1 OR "email" = $1;`,
-      [username],
+      [username]
     );
     return result.rows[0];
   }
@@ -34,7 +34,7 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
     const result = await pool.query(
       `SELECT * FROM "view_user_profile"
       WHERE "_id" = $1;`,
-      [id],
+      [id]
     );
     return result.rows[0];
   }
@@ -75,7 +75,7 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
         VALUES (
         $1, $2, $3, $4, $5)
         RETURNING *;`,
-        [first_name, last_name, gender ?? null, email, prob_status ?? null],
+        [first_name, last_name, gender ?? null, email, prob_status ?? null]
       );
       // learnt: client.query return the query result object;
       // rows is one of the key that refers to actual data in list
@@ -91,26 +91,19 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
         candidate_id)
         VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING *;`,
-        [
-          username,
-          email,
-          _password,
-          _password_confirm,
-          "candidate",
-          candidate_id,
-        ],
+        [username, email, _password, _password_confirm, 'candidate', candidate_id]
       );
-      await query_connector.query("COMMIT");
+      await query_connector.query('COMMIT');
       loggers.auth_logger.info(
-        `[AuthRepository] succeed: new user and candidate records have been created successfully.`,
+        `[AuthRepository] succeed: new user and candidate records have been created successfully.`
       );
       return result_user.rows[0];
     } catch (err) {
       //  remarks: error handling
-      await query_connector.query("ROLLBACK");
+      await query_connector.query('ROLLBACK');
       loggers.auth_logger.error(
         `[AuthRepository] error: failed to create user record with new candidate.`,
-        err,
+        err
       );
       throw err;
       //  remarks: close connection
@@ -179,7 +172,7 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
           dept_id ?? null,
           date_hired ?? null,
           date_quit ?? null,
-        ],
+        ]
       );
       // learnt: client.query return the query result object;
       // rows is one of the key that refers to actual data in list
@@ -195,19 +188,19 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
         staff_id)
         VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING *;`,
-        [username, email, _password, _password_confirm, work_grade, staff_id],
+        [username, email, _password, _password_confirm, work_grade, staff_id]
       );
-      await query_connector.query("COMMIT");
+      await query_connector.query('COMMIT');
       loggers.auth_logger.info(
-        `[AuthRepository] succeed: new user and staff records have been created successfully.`,
+        `[AuthRepository] succeed: new user and staff records have been created successfully.`
       );
       return result_user.rows[0];
     } catch (err) {
       //  remarks: error handling
-      await query_connector.query("ROLLBACK");
+      await query_connector.query('ROLLBACK');
       loggers.auth_logger.error(
         `[AuthRepository] error: failed to create user record with new staff.`,
-        err,
+        err
       );
       throw err;
       //  remarks: close connection
@@ -232,7 +225,7 @@ class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
       WHERE "${this.primary_key}" = $2
       RETURNING *;
       `,
-      [hashed_password, id],
+      [hashed_password, id]
     );
     return result.rows[0];
   }

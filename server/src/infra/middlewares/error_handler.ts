@@ -8,10 +8,10 @@
   to support traceability, debugging and observability.
 */
 
-import { Request, Response, NextFunction } from "express";
-import loggers from "../loggers";
-import { postgre_err_list } from "../database/pg_codes";
-import ValueError from "../../util/errors/ValueError";
+import { Request, Response, NextFunction } from 'express';
+import loggers from '../loggers';
+import { postgre_err_list } from '../database/pg_codes';
+import ValueError from '../../util/errors/ValueError';
 
 //  Global error handler
 //  remarks: operational errors refers to failed status with code 4xx
@@ -20,7 +20,7 @@ function global_err_handler(
   err: any, // remakrs: can be AppError or unknown error
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ) {
   //  infomation to be sent from server
   let statusCode: number = Number(err.statusCode) || 500;
@@ -31,26 +31,25 @@ function global_err_handler(
 
   //  1. for input value error
   if (err instanceof ValueError) {
-    return res.status(400).json({ status: "failed", message: err.message });
+    return res.status(400).json({ status: 'failed', message: err.message });
   }
 
   //  2. for postgres cases
-  if (err.code && typeof err.code === "string") {
+  if (err.code && typeof err.code === 'string') {
     const pgcode_full: string = err.code;
     const pgcode_type: string = pgcode_full.slice(0, 2);
 
     //  2a. try exact match first, fallback to 2-char prefix
-    const match =
-      postgre_err_list[pgcode_full] ?? postgre_err_list[pgcode_type];
-    if (match && typeof match === "object") {
+    const match = postgre_err_list[pgcode_full] ?? postgre_err_list[pgcode_type];
+    if (match && typeof match === 'object') {
       statusCode = Number(match.err_code);
-      message = `[POSTGRES] error: ${match.message}. ${err.message || ""} ${err.detail || ""}`;
+      message = `[POSTGRES] error: ${match.message}. ${err.message || ''} ${err.detail || ''}`;
     }
 
     //  2b. without expectation
     else {
       statusCode = 400;
-      message = `[APP] error: operational condition not specified - ${err.message || ""}`;
+      message = `[APP] error: operational condition not specified - ${err.message || ''}`;
     }
 
     //  remarks: for operational errors not from AppError, but with postgre code
@@ -66,7 +65,7 @@ function global_err_handler(
   //  error responses
   loggers.app_logger.error(`[APP] error: [${statusCode}] - ${message}`);
   res.status(statusCode).json({
-    status: statusCode >= 500 ? "error" : "failed",
+    status: statusCode >= 500 ? 'error' : 'failed',
     message,
   });
 }

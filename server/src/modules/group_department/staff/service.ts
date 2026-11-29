@@ -1,16 +1,16 @@
-import BaseService from "../../../core/BaseService";
-import StaffRepository from "./repository";
-import { TStaffBase, TSchemaBase } from "../../../util/types/schema_types";
-import { filter_criteria } from "../../../util/yup/validate_criteria";
-import { ValueError } from "../../../util/errors/ValueError";
+import BaseService from '../../../core/BaseService';
+import StaffRepository from './repository';
+import { TStaffBase, TSchemaBase } from '../../../util/types/schema_types';
+import { filter_criteria } from '../../../util/yup/validate_criteria';
+import { ValueError } from '../../../util/errors/ValueError';
 import {
   format_boolean,
   format_date,
   format_email,
   format_enum,
   format_text,
-} from "../../../util/types/type_formatter";
-import { enum_gender_obj } from "../../../util/enums";
+} from '../../../util/types/type_formatter';
+import { enum_gender_obj } from '../../../util/enums';
 
 //  Service class
 
@@ -20,7 +20,7 @@ class StaffService extends BaseService<TStaffBase & TSchemaBase> {
     table: string,
     columns: Extract<keyof (TStaffBase & TSchemaBase), string>[],
     primary_key: string,
-    repository?: StaffRepository,
+    repository?: StaffRepository
   ) {
     repository = new StaffRepository(table, columns, primary_key);
     super(table, columns, primary_key, repository);
@@ -35,16 +35,13 @@ class StaffService extends BaseService<TStaffBase & TSchemaBase> {
   public async get_record_batch(
     page_opts: Record<string, number> = { page_current: 1, page_limit: 20 },
     sort_opts: Record<string, any> = { sort_target: null, sort_order: true },
-    filter_opts: Record<string, any> = {},
+    filter_opts: Record<string, any> = {}
   ) {
     //  remarks: handling data types
     //  1. pagination-related
     const MAX_PAGE_LIMIT = 100;
     let page_current: number = Math.max(1, Number(page_opts.page_current) || 1);
-    let page_limit: number = Math.min(
-      MAX_PAGE_LIMIT,
-      Number(page_opts.page_limit) || 20,
-    );
+    let page_limit: number = Math.min(MAX_PAGE_LIMIT, Number(page_opts.page_limit) || 20);
     const formatted_page_opts = {
       page_current: page_current,
       page_limit: page_limit,
@@ -53,9 +50,7 @@ class StaffService extends BaseService<TStaffBase & TSchemaBase> {
     let sort_target: string | null = null;
     if (sort_opts.sort_target) {
       const column_option = String(sort_opts.sort_target).trim();
-      sort_target = (this.columns as string[]).includes(column_option)
-        ? column_option
-        : null;
+      sort_target = (this.columns as string[]).includes(column_option) ? column_option : null;
     }
     const sort_order = Boolean(sort_opts.sort_order) ?? true;
     const formatted_sort_opts = {
@@ -88,8 +83,7 @@ class StaffService extends BaseService<TStaffBase & TSchemaBase> {
     if (
       (formatted_filter_opts.created_from &&
         formatted_filter_opts.created_to &&
-        formatted_filter_opts.created_from >
-          formatted_filter_opts.created_to) ||
+        formatted_filter_opts.created_from > formatted_filter_opts.created_to) ||
       (formatted_filter_opts.updated_from &&
         formatted_filter_opts.updated_to &&
         formatted_filter_opts.updated_from > formatted_filter_opts.updated_to)
@@ -106,14 +100,11 @@ class StaffService extends BaseService<TStaffBase & TSchemaBase> {
       formatted_page_opts,
       formatted_sort_opts,
       formatted_filter_opts,
-      filter_criteria,
+      filter_criteria
     );
     //  error handling - only throw if result itself is invalid, not when data is empty
     if (result === null || result === undefined)
-      throw new ValueError(
-        404,
-        `[${this.table.toUpperCase()}] error: no record is found.`,
-      );
+      throw new ValueError(404, `[${this.table.toUpperCase()}] error: no record is found.`);
     return result;
   }
 }

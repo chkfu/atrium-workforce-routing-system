@@ -1,6 +1,6 @@
-import pool from "../../../infra/database/postgres";
-import BaseRepository from "../../../core/BaseRepository";
-import { TCddEduBase, TSchemaBase } from "../../../util/types/schema_types";
+import pool from '../../../infra/database/postgres';
+import BaseRepository from '../../../core/BaseRepository';
+import { TCddEduBase, TSchemaBase } from '../../../util/types/schema_types';
 
 //  Repository class
 
@@ -9,7 +9,7 @@ class CddEduRepository extends BaseRepository<TCddEduBase & TSchemaBase> {
   constructor(
     table: string,
     columns: Extract<keyof (TCddEduBase & TSchemaBase), string>[],
-    primary_key: string,
+    primary_key: string
   ) {
     super(table, columns, primary_key);
   }

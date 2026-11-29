@@ -1,10 +1,10 @@
-import path from "path";
-import dotenv from "dotenv";
-import { Pool } from "pg";
-import logger from "../loggers";
+import path from 'path';
+import dotenv from 'dotenv';
+import { Pool } from 'pg';
+import logger from '../loggers';
 
 dotenv.config({
-  path: path.resolve(__dirname, "../../../.env"),
+  path: path.resolve(__dirname, '../../../.env'),
 });
 
 //  Connect postgre database

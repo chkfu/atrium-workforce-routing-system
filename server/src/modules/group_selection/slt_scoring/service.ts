@@ -1,18 +1,15 @@
-import BaseService from "../../../core/BaseService";
-import SltScoreRepository from "./repository";
-import { TSltScoreBase, TSchemaBase } from "../../../util/types/schema_types";
+import BaseService from '../../../core/BaseService';
+import SltScoreRepository from './repository';
+import { TSltScoreBase, TSchemaBase } from '../../../util/types/schema_types';
 
 //  Service class
 
-class SltScoreService extends BaseService<
-  TSltScoreBase & TSchemaBase,
-  SltScoreRepository
-> {
+class SltScoreService extends BaseService<TSltScoreBase & TSchemaBase, SltScoreRepository> {
   //  Constructor
   constructor(
     table: string,
     columns: Extract<keyof (TSltScoreBase & TSchemaBase), string>[],
-    primary_key: string,
+    primary_key: string
   ) {
     const repository = new SltScoreRepository(table, columns, primary_key);
     super(table, columns, primary_key, repository);

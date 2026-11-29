@@ -1,7 +1,7 @@
-import pool from "../../../infra/database/postgres";
-import BaseRepository from "../../../core/BaseRepository";
-import { TSltWeightBase, TSchemaBase } from "../../../util/types/schema_types";
-import ValueError from "../../../util/errors/ValueError";
+import pool from '../../../infra/database/postgres';
+import BaseRepository from '../../../core/BaseRepository';
+import { TSltWeightBase, TSchemaBase } from '../../../util/types/schema_types';
+import ValueError from '../../../util/errors/ValueError';
 
 //  Repository class
 
@@ -10,7 +10,7 @@ class SltWeightRepository extends BaseRepository<TSltWeightBase & TSchemaBase> {
   constructor(
     table: string,
     columns: Extract<keyof (TSltWeightBase & TSchemaBase), string>[],
-    primary_key: string,
+    primary_key: string
   ) {
     super(table, columns, primary_key);
   }
@@ -24,12 +24,12 @@ class SltWeightRepository extends BaseRepository<TSltWeightBase & TSchemaBase> {
       `UPDATE "${this.table}"
         SET "is_active" = ("${this.primary_key}" = $1)
         RETURNING *;`,
-      [_id],
+      [_id]
     );
     if (!result.rows || result.rows.length === 0) {
       throw new ValueError(
         404,
-        `[${this.table}] error: failed to activate weighting strategy ${_id}`,
+        `[${this.table}] error: failed to activate weighting strategy ${_id}`
       );
     }
     return result.rows;

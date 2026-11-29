@@ -1,7 +1,7 @@
-import pool from "../../../infra/database/postgres";
-import BaseRepository from "../../../core/BaseRepository";
-import { TPbtIntakeBase, TSchemaBase } from "../../../util/types/schema_types";
-import loggers from "../../../infra/loggers";
+import pool from '../../../infra/database/postgres';
+import BaseRepository from '../../../core/BaseRepository';
+import { TPbtIntakeBase, TSchemaBase } from '../../../util/types/schema_types';
+import loggers from '../../../infra/loggers';
 
 //  Repository class
 
@@ -10,7 +10,7 @@ class PbtIntakeRepository extends BaseRepository<TPbtIntakeBase & TSchemaBase> {
   constructor(
     table: string,
     columns: Extract<keyof (TPbtIntakeBase & TSchemaBase), string>[],
-    primary_key: string,
+    primary_key: string
   ) {
     super(table, columns, primary_key);
   }
@@ -22,19 +22,17 @@ class PbtIntakeRepository extends BaseRepository<TPbtIntakeBase & TSchemaBase> {
   //  remarks: view_prob_intakes returns both active and inactive intakes; the table UI
   //           dims inactive rows rather than hiding them.
   public get_record_batch = async (
-    page_opts: Record<string, number> = { page_current: 1, page_limit: 20 },
+    page_opts: Record<string, number> = { page_current: 1, page_limit: 20 }
   ) => {
-    const count_result = await pool.query(
-      `SELECT COUNT(*) FROM view_prob_intakes;`,
-    );
+    const count_result = await pool.query(`SELECT COUNT(*) FROM view_prob_intakes;`);
     const total_count = Number(count_result.rows[0].count);
     const total_pages = Math.ceil(total_count / page_opts.page_limit);
     const page_offset = (page_opts.page_current - 1) * page_opts.page_limit;
 
-    const result = await pool.query(
-      `SELECT * FROM view_prob_intakes LIMIT $1 OFFSET $2;`,
-      [page_opts.page_limit, page_offset],
-    );
+    const result = await pool.query(`SELECT * FROM view_prob_intakes LIMIT $1 OFFSET $2;`, [
+      page_opts.page_limit,
+      page_offset,
+    ]);
 
     return {
       total_count,
@@ -48,9 +46,7 @@ class PbtIntakeRepository extends BaseRepository<TPbtIntakeBase & TSchemaBase> {
   public set_select_result = async (result_arr: any[]) => {
     //  remarks: error handling
     if (result_arr.length < 1) {
-      loggers.app_logger.info(
-        "[PbtIntake] reminder: result array is empty, skipping insert",
-      );
+      loggers.app_logger.info('[PbtIntake] reminder: result array is empty, skipping insert');
       return { rows: [] };
     }
     //  hints: form with ($1, $2, $3, $4) with additioanl array of parameters
@@ -64,12 +60,12 @@ class PbtIntakeRepository extends BaseRepository<TPbtIntakeBase & TSchemaBase> {
         placeholder_count += 1;
         return `$${placeholder_count}`;
       });
-      row_placeholders.push(`(${placeholders.join(", ")})`);
+      row_placeholders.push(`(${placeholders.join(', ')})`);
     });
     //  remarks: combine
     const query = `
       INSERT INTO probation_intakes (candidate_id, dept_intake, select_weight_id, remarks)
-      VALUES ${row_placeholders.join(", ")}
+      VALUES ${row_placeholders.join(', ')}
       RETURNING *;
     `;
     const result = await pool.query(query, values);

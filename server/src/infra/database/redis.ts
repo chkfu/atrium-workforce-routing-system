@@ -7,20 +7,18 @@
   Redis adopts adopts LRU / LFU, depends on the speicfic needs of the system.
 */
 
-import path from "path";
-import dotenv from "dotenv";
-import { createClient, RedisClientType } from "redis";
-import logger from "../loggers";
+import path from 'path';
+import dotenv from 'dotenv';
+import { createClient, RedisClientType } from 'redis';
+import logger from '../loggers';
 
 dotenv.config({
-  path: path.resolve(__dirname, "../../../.env"),
+  path: path.resolve(__dirname, '../../../.env'),
 });
 
 //  Error handling
 if (!process.env.REDIS_CONN || !process.env.REDIS_PW) {
-  throw new Error(
-    "[Redis] REDIS_CONN or REDIS_PW not set in environment variables",
-  );
+  throw new Error('[Redis] REDIS_CONN or REDIS_PW not set in environment variables');
 }
 
 //  Setup redis connection
@@ -29,7 +27,7 @@ const redis: RedisClientType = createClient({
 });
 
 //  Chain methods
-redis.on("error", (err: any) => {
+redis.on('error', (err: any) => {
   const err_msg: string = `[REDIS] errors: cache server connection failed.\n${err}`;
   logger.app_logger.warn(err_msg);
 });

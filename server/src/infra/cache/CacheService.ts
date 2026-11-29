@@ -1,13 +1,13 @@
-import { RedisClientType } from "redis";
-import redis from "../database/redis";
-import ValueError from "../../util/errors/ValueError";
-import AppError from "../../util/errors/AppError";
+import { RedisClientType } from 'redis';
+import redis from '../database/redis';
+import ValueError from '../../util/errors/ValueError';
+import AppError from '../../util/errors/AppError';
 
 //  Cache service class
 
 class CacheService {
   //  attribute
-  private name: string = "CacheService";
+  private name: string = 'CacheService';
   private redis: RedisClientType = redis;
   private query_ttl: number; // remarks: timeout of the caching, prevent overloading
   private lock_ttl: number = 30; // remarks: timeout of lock system, prevent dead lock
@@ -18,8 +18,7 @@ class CacheService {
   constructor() {
     //  learnt: standard as 3000s with tolerance of 10%, random ratio for better distribution
     this.query_ttl =
-      this.timeout_base +
-      Math.floor(this.timeout_base * this.timeout_jitter * Math.random());
+      this.timeout_base + Math.floor(this.timeout_base * this.timeout_jitter * Math.random());
   }
 
   //  ==========    Redis Supported Methods    ===========
@@ -29,13 +28,13 @@ class CacheService {
   //  remarks: use `table:all` for overall key or `table:id` for specific's key
   public create_key(tb_name: string, id?: string) {
     const clean_tb = String(tb_name).trim().toLowerCase();
-    const clean_id = id ? String(id).trim().toLowerCase() : "all";
+    const clean_id = id ? String(id).trim().toLowerCase() : 'all';
     return `${clean_tb}:${clean_id}`;
   }
 
   //  reamrks: checking the existence of cache key
   public validate_key(key: string) {
-    if (!key || key.trim() === "")
+    if (!key || key.trim() === '')
       throw new ValueError(400, `[${this.name}] invalid cache key found.`);
     return key.trim().toLowerCase();
   }
@@ -47,7 +46,7 @@ class CacheService {
     const cached_key: string = this.create_key(tb_name, id);
     //  remarks: get validated key
     const lock_key: string = `lock:${this.validate_key(cached_key)}`;
-    const result = await this.redis.set(lock_key, "locked", {
+    const result = await this.redis.set(lock_key, 'locked', {
       NX: true, // remarks: only exercise when key is exist, else ignore.
       EX: this.lock_ttl,
     });
@@ -61,11 +60,7 @@ class CacheService {
   }
 
   //  remarks: manage the whole lock workflow
-  public async handle_lock(
-    tb_name: string,
-    id: string,
-    target_task: () => Promise<any>,
-  ) {
+  public async handle_lock(tb_name: string, id: string, target_task: () => Promise<any>) {
     const cached_key: string = this.create_key(tb_name, id);
     const lock_key: string = `lock:${this.validate_key(cached_key)}`;
     //  check lock status
@@ -73,7 +68,7 @@ class CacheService {
     if (!is_locked)
       throw new AppError(
         423,
-        `[${this.name}] error: cache access '${lock_key}' is currenly locked`,
+        `[${this.name}] error: cache access '${lock_key}' is currenly locked`
       );
     //  execution
     try {
@@ -98,15 +93,8 @@ class CacheService {
   //  POSR Method
   public async set_cache(cached_key: string, cached_val: any) {
     //  error handling
-    if (
-      cached_key === undefined ||
-      cached_val === undefined ||
-      cached_val == null
-    ) {
-      throw new ValueError(
-        400,
-        `[${this.name}] failed to set cached with invalid key,`,
-      );
+    if (cached_key === undefined || cached_val === undefined || cached_val == null) {
+      throw new ValueError(400, `[${this.name}] failed to set cached with invalid key,`);
     }
     cached_key = this.validate_key(cached_key);
     //  set cache

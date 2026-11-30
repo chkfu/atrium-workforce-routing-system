@@ -72,7 +72,10 @@ export async function validate_password_bcrypt(_input_password: string, _stored_
 //  remarks: create jwt token for identity verification
 export async function sign_jwt_token(id: number) {
   if (!Number.isSafeInteger(id) || id < 1)
-    throw new ValueError(400, '[AuthService] error: failed to generate token. required id must be in the range limit.')
+    throw new ValueError(
+      400,
+      '[AuthService] error: failed to generate token. required id must be in the range limit.'
+    );
   return await jwt.sign({ id }, process.env.JWT_SECRET as string, {
     //  learnt: the type is needed for env variables for specification
     expiresIn: process.env.JWT_TOKEN_EXPIRED as SignOptions['expiresIn'],

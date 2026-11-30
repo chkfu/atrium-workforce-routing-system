@@ -1,16 +1,19 @@
-import { describe, it, expect, beforeAll } from '@jest/globals';
+import { describe, it, expect, beforeAll, jest } from '@jest/globals';
+
+import { Response } from 'express';
 import {
   validate_new_passwords,
   validate_prev_passwords,
   validate_password_bcrypt,
   hash_password_bcrypt,
   sign_jwt_token,
+  set_cookie_token,
 } from '../../../auth/utils/handlers';
 import bcrypt from 'bcrypt';
 import { before } from 'node:test';
 import dotenv from 'dotenv';
 import path from 'path';
-import jwt, { JwtPayload } from 'jsonwebtoken'
+import jwt, { JwtPayload } from 'jsonwebtoken';
 
 //  Section: setup dotenv
 
@@ -231,53 +234,88 @@ it.each([
 describe('auth:handler:sign_jwt_token', () => {
   //  remarks: accept case, proper id and date setup
   it.each([
-    {id: 1},
-    {id: 100},
-    {id: 1000},
-    {id: Number.MAX_SAFE_INTEGER - 1},
-    {id: Number.MAX_SAFE_INTEGER}
-  ])('05_01:valid_id', async({ id }) => {
-    const encode = await sign_jwt_token(id)
-    const decode = jwt.verify(encode, process.env.JWT_SECRET as string) as JwtPayload
-    expect(decode.id).toBe(id)
-    expect(decode.exp).toBeGreaterThan(decode.iat as number)
-    expect(decode.exp).toBeGreaterThan(Math.floor(Date.now()) / 1000)
-  })
+    { id: 1 },
+    { id: 100 },
+    { id: 1000 },
+    { id: Number.MAX_SAFE_INTEGER - 1 },
+    { id: Number.MAX_SAFE_INTEGER },
+  ])('05_01:valid_id', async ({ id }) => {
+    const encode = await sign_jwt_token(id);
+    const decode = jwt.verify(encode, process.env.JWT_SECRET as string) as JwtPayload;
+    expect(decode.id).toBe(id);
+    expect(decode.exp).toBeGreaterThan(decode.iat as number);
+    expect(decode.exp).toBeGreaterThan(Math.floor(Date.now()) / 1000);
+  });
 
   //  remarks: invalid id with wrong number
-  it.each([
-    {id: -1},
-    {id: 0},
-    {id: 0.1},
-    {id: Number.MAX_SAFE_INTEGER + 1},
-  ])('05_02:invalid_id', async({ id }) => {
-    await expect(sign_jwt_token(id)).rejects.toThrow()
-  })
+  it.each([{ id: -1 }, { id: 0 }, { id: 0.1 }, { id: Number.MAX_SAFE_INTEGER + 1 }])(
+    '05_02:invalid_id',
+    async ({ id }) => {
+      await expect(sign_jwt_token(id)).rejects.toThrow();
+    }
+  );
 
   //  remarks: false type, supposedly unable to process false types by type checks
   it.each([
-    {id: '1'},
-    {id: ''},
-    {id: null},
-    {id: true},
-    {id: false},
-    {id: [1, 2, 3]},
-    {id: { 'id': 1 }},
-    {id: new Date(2020, 1, 1)}
-  ])('05_03:invalid_id', async({ id }) => {
-    await expect(sign_jwt_token(id as unknown as number)).rejects.toThrow()
-  })
+    { id: '1' },
+    { id: '' },
+    { id: null },
+    { id: true },
+    { id: false },
+    { id: [1, 2, 3] },
+    { id: { id: 1 } },
+    { id: new Date(2020, 1, 1) },
+  ])('05_03:invalid_id', async ({ id }) => {
+    await expect(sign_jwt_token(id as unknown as number)).rejects.toThrow();
+  });
+});
 
-})
+//  Target: set_cookie_token
 
+describe('auth:handler:set_cookie_token', () => {
+  //  remarks: (06_01) accept case, proper input
+  it('06_01:valid_token', () => {
+    //  learnt: create fake response with { cookie: fake fn()} format
+    const res = { cookie: jest.fn() } as unknown as Response;
+    const token = sign_jwt_token(1) as unknown as string;
+    set_cookie_token(res, token);
+    expect(res.cookie).toHaveBeenCalledWith(
+      'jwt',
+      token,
+      expect.objectContaining({
+        //  remarks: check whether the cookie setting as what we set
+        //  remarks: skipped time as it can be dynamic
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      })
+    );
+  });
 
-
-
-
-// //  remarks: create jwt token for identity verification
-// export async function sign_jwt_token(id: number) {
-//   return await jwt.sign({ id }, process.env.JWT_SECRET as string, {
-//     //  learnt: the type is needed for env variables for specification
-//     expiresIn: process.env.JWT_TOKEN_EXPIRED as SignOptions['expiresIn'],
-//   });
-// }
+  //  remarks: (06_02) empty values
+  it.each([{ token: '' }, { token: null }])('06_02:empty_val', ({ token }) => {
+    //  learnt: create fake response with { cookie: fake fn()} format
+    const res = {
+      cookie: jest.fn(() => {
+        throw new Error('err_msg');
+      }),
+    } as unknown as Response;
+    expect(() => set_cookie_token(res, token as unknown as string)).toThrow();
+  });
+  //  remarks: (06_03) false type
+  it.each([
+    { token: 123 },
+    { token: true },
+    { token: false },
+    { token: ['1', '2', '3'] },
+    { token: { item_1: '1' } },
+  ])('06_03:false type', ({ token }) => {
+    //  learnt: create fake response with { cookie: fake fn()} format
+    const res = {
+      cookie: jest.fn(() => {
+        throw new Error('err_msg');
+      }),
+    } as unknown as Response;
+    expect(() => set_cookie_token(res, token as unknown as string)).toThrow();
+  });
+});

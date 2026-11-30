@@ -139,7 +139,7 @@ class UserController extends BaseController<TUserBase & TSchemaBase> {
   public access_control_token() {
     return handle_async(async (req: Request, res: Response, next: NextFunction) => {
       //  learnt: (1) get token from request header
-      let token: string | null = extract_token_from_header(req);
+      const token: string | null = extract_token_from_header(req);
       //  learnt: (2) validate token
       //  remarks: the decoded item refers to object of id, iat, and exp
       const decoded = await verify_token_jwt(token);

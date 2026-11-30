@@ -83,7 +83,7 @@ abstract class BaseRepository<T> {
     //  remarks: declarations (shared)
     let query_str = `SELECT * FROM "${this.table}"`;
     let parameter_count: number = 1;
-    let query_str_list: string[] = [];
+    const query_str_list: string[] = [];
     const parameters: (string | number | boolean)[] = [];
 
     //  remarks: mapping with designated pagniation
@@ -137,7 +137,7 @@ abstract class BaseRepository<T> {
     }
 
     //  2. manage sorting
-    let rank_order: string = sort_opts.sort_order ? 'ASC' : 'DESC';
+    const rank_order: string = sort_opts.sort_order ? 'ASC' : 'DESC';
     if (sort_opts.sort_target) {
       query_str += ` ORDER BY "is_active" DESC, "${sort_opts.sort_target}" ${rank_order}, "_id" ${rank_order}`;
     } else {
@@ -146,7 +146,7 @@ abstract class BaseRepository<T> {
 
     //  3. manage pagination
     //  remarks: default page and limit has been set at controller
-    let page_offset = (page_opts.page_current - 1) * page_opts.page_limit;
+    const page_offset = (page_opts.page_current - 1) * page_opts.page_limit;
     query_str += ` LIMIT ${page_opts.page_limit} OFFSET ${page_offset}`;
     query_str += ';';
 
@@ -164,7 +164,7 @@ abstract class BaseRepository<T> {
   //  INPUT: array of stringified id
   public get_record_by_id = async (id: string) => {
     //  form query stirng
-    let query_str: string = `SELECT * FROM "${this.table}" WHERE "${this.primary_key}" = $1;`;
+    const query_str: string = `SELECT * FROM "${this.table}" WHERE "${this.primary_key}" = $1;`;
     //  querying
     const result = await pool.query(query_str, [id]);
     return result.rows[0];

@@ -28,6 +28,8 @@ export async function validate_new_passwords(_password: string, _password_confir
 
 //  remarks: compare stored password and input password
 export async function validate_prev_passwords(_password_prev: string, _password_input: string) {
+  if (typeof _password_prev !== 'string' || typeof _password_input !== 'string')
+    throw new TypeError('input and stored password need to be string.');
   const validate_password_prev = await validate_password_bcrypt(_password_prev, _password_input);
   if (!validate_password_prev) {
     const err_msg = `[AuthService] error: current password is incorrect.`;
@@ -62,6 +64,8 @@ export async function hash_password_bcrypt(raw_password: string) {
 
 //  remarks: compare input and existing password
 export async function validate_password_bcrypt(_input_password: string, _stored_password: string) {
+  if (typeof _input_password !== 'string' || typeof _stored_password !== 'string')
+    throw new TypeError('input and stored password need to be string.');
   return await bcrypt.compare(_input_password, _stored_password);
 }
 

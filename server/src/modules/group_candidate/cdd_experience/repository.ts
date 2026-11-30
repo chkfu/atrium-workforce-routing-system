@@ -20,7 +20,7 @@ class CddExpRepository extends BaseRepository<TCddExpBase & TSchemaBase> {
   //  INPUT: array of stringified id
   public get_recent_by_candidate = async (candidate_id: string) => {
     //  form query stirng
-    let query_str: string = `SELECT * FROM "${this.table}" WHERE "candidate_id" = $1;`;
+    const query_str: string = `SELECT * FROM "${this.table}" WHERE "candidate_id" = $1;`;
     //  querying
     const result = await pool.query(query_str, [candidate_id]);
     return result.rows[0];

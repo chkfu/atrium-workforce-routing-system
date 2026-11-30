@@ -45,8 +45,8 @@ abstract class BaseController<T> {
     handle_async(async (req: Request, res: Response, next: NextFunction) => {
       let sort_target = (req.query.sort_target as string) || null;
       const sort_order = req.query.sort_order === 'true';
-      let page_current = req.query.page ? Number(req.query.page) : 1;
-      let page_limit = req.query.limit ? Number(req.query.limit) : 20;
+      const page_current = req.query.page ? Number(req.query.page) : 1;
+      const page_limit = req.query.limit ? Number(req.query.limit) : 20;
 
       // remarks: validate sort_target to prevent invalid column references
       if (

@@ -1,13 +1,25 @@
-import { describe, it, expect } from '@jest/globals';
-import { validate_new_passwords, validate_password_bcrypt } from '../../../auth/utils/handlers';
+import { describe, it, expect, beforeAll } from '@jest/globals';
+import {
+  validate_new_passwords,
+  validate_prev_passwords,
+  validate_password_bcrypt,
+  hash_password_bcrypt,
+} from '../../../auth/utils/handlers';
 import bcrypt from 'bcrypt';
+import { before } from 'node:test';
+import dotenv from 'dotenv';
+import path from 'path';
+
+//  Section: setup dotenv
+
+dotenv.config({ path: path.resolve(__dirname, '../../../../test.env') });
 
 //  Target: (01) validate_new_password
 
 describe('auth:handler:validate_new_passwords', () => {
   //  reamrks: (01_01) accept case, only include pairing without format restriction
   it.each([
-    { pw_1: ' ', pw_2: ' ' }, //  remarks: only pairing in here, supposedly banned when creation
+    { pw_1: ' ', pw_2: ' ' }, // remarks: only pairing in here, supposedly banned when creation
     { pw_1: '123', pw_2: '123' },
     { pw_1: '!@#$%^&*(', pw_2: '!@#$%^&*(' },
     { pw_1: 'password', pw_2: 'password' },
@@ -65,15 +77,15 @@ describe('auth:handler:validate_new_passwords', () => {
 describe('auth:handler:validate_prev_passwords', () => {
   //  remarks: (02_01) accept case, using hashed and same password
   it.each([
-    { pw_1: ' ' }, //  remarks: only pairing in here, supposedly banned when creation
+    { pw_1: ' ' }, // remarks: only pairing in here, supposedly banned when creation
     { pw_1: '123' },
     { pw_1: '!@#$%^&*(' },
     { pw_1: 'password' },
     { pw_1: 'PASSWORD' },
     { pw_1: 'Password123' },
-  ])('02_01:validate_password_bcrypt', async ({ pw_1 }) => {
+  ])('02_01:matched_password', async ({ pw_1 }) => {
     //  remarks: sucessful case return null, and keep running
-    const hashed: string = await bcrypt.hash(pw_1, 10);
+    const hashed = typeof pw_1 === 'string' ? await bcrypt.hash(pw_1, 10) : pw_1;
     await expect(validate_password_bcrypt(pw_1, hashed)).resolves.toBe(true);
   });
 
@@ -82,13 +94,13 @@ describe('auth:handler:validate_prev_passwords', () => {
     { pw_1: null, pw_2: '' },
     { pw_1: '', pw_2: null },
     { pw_1: null, pw_2: null },
-  ])('02_02:validate_password_bcrypt', async ({ pw_1, pw_2 }) => {
+  ])('02_02:empty_val', async ({ pw_1, pw_2 }) => {
     //  remarks: sucessful case return null, and keep running
     //  remarksL unable to run bcrypt for null, directly parse into the pairing method.
     await expect(validate_password_bcrypt(pw_1 as string, pw_2 as string)).rejects.toThrow();
   });
 
-  //  remarks: false type check, supposedly unable to process false types by type checks
+  //  remarks: (02_03) unmatched password case, false type check, supposedly unable to process false types by type checks
   it.each([
     { pw_1: ' passoword', pw_2: 'password' },
     { pw_1: 'Passoword', pw_2: 'password' },
@@ -96,20 +108,118 @@ describe('auth:handler:validate_prev_passwords', () => {
     { pw_1: 'password!', pw_2: 'password' },
     { pw_1: 'pasword!', pw_2: 'password' },
     { pw_1: ' ', pw_2: 'password' },
-  ])('02_03:validate_password_bcrypt', async ({ pw_1, pw_2 }) => {
-    const hashed: string = await bcrypt.hash(pw_2, 10);
+  ])('02_03:unmatched_passwords', async ({ pw_1, pw_2 }) => {
+    const hashed = typeof pw_2 === 'string' ? await bcrypt.hash(pw_2, 10) : pw_2;
     await expect(validate_password_bcrypt(pw_1 as string, hashed as string)).resolves.toBe(false);
   });
 
-  //  remarks: (02_04) unmatched password case, including case sensitive, missing char, wrong password
+  //  remarks: (02_04) false type check, including case sensitive, missing char, wrong password
   it.each([
     { pw_1: '123', pw_2: 123 },
     { pw_1: 'true', pw_2: true },
     { pw_1: 'false', pw_2: false },
-  ])('02_04:validate_password_bcrypt', async ({ pw_1, pw_2 }) => {
+  ])('02_04:false type', async ({ pw_1, pw_2 }) => {
     //  learnt: use unknown as the interim type, later as string to enable false type input
     await expect(
       validate_password_bcrypt(pw_1 as string, pw_2 as unknown as string)
     ).rejects.toThrow();
   });
+});
+
+//  Target: (03) hash_password_bcrypt
+
+describe('auth:handler:hash_password_bcrypt', () => {
+  //  remarks (03_01) accept case, matches bcrypt hased version
+  it.each([
+    { raw_password: 'password' },
+    { raw_password: 'Password' },
+    { raw_password: 'PASSWORD' },
+    { raw_password: '123' },
+    { raw_password: '321' },
+    { raw_password: '!@#$%^&*()' },
+    { raw_password: 'password123' },
+    { raw_password: '123!@#$%^&*()' },
+    { raw_password: 'password123!@#$%^&*()' },
+    { raw_password: 'Password123!@#$%^&*()' },
+  ])('03_01:matched_password', async ({ raw_password }) => {
+    const hashed =
+      typeof raw_password === 'string'
+        ? await hash_password_bcrypt(raw_password as string)
+        : raw_password;
+    await expect(bcrypt.compare(raw_password, hashed as unknown as string)).resolves.toBe(true);
+  });
+
+  //  remarks: (03_02) null type case, either or both password is/are empty.
+  it.each([{ raw_password: '' }, { raw_password: null }])(
+    '03_02:empty_val',
+    async ({ raw_password }) => {
+      await expect(hash_password_bcrypt(raw_password as string)).rejects.toThrow();
+    }
+  );
+
+  //  remarks: (03_03) false type, supposedly unable to process false types by type checks
+  it.each([
+    { raw_password: 123 },
+    { raw_password: new Date() },
+    { raw_password: true },
+    { raw_password: false },
+    { raw_password: ['1', '2', '3'] },
+    { raw_password: { key_1: 'val_1', key_2: 'val_2' } },
+  ])('03_03:false_type', async ({ raw_password }) => {
+    await expect(hash_password_bcrypt(raw_password as unknown as string)).rejects.toThrow();
+  });
+});
+
+//  Target: (04) validate_prev_passwords
+
+describe('auth:handler:validate_prev_passwords', () => {
+  //  remarks: (04_01) accept case, matched passwords
+  it.each([
+    { pw_1: ' ' }, // remarks: only pairing in here, supposedly banned when creation
+    { pw_1: '123' },
+    { pw_1: '!@#$%^&*(' },
+    { pw_1: 'password' },
+    { pw_1: 'PASSWORD' },
+    { pw_1: 'Password123' },
+  ])('04_01:matched_password', async ({ pw_1 }) => {
+    const stored = await bcrypt.hash(pw_1, Number(process.env.PASSWORD_SALT_ROUND));
+    await expect(
+      validate_prev_passwords(pw_1 as string, stored as unknown as string)
+    ).resolves.toBeUndefined();
+  });
+});
+
+//  remarks: (04_02) null type case, either or both password is/are empty.
+it.each([
+  { pw_1: ' ', pw_2: 'stored_password' }, // remarks: only pairing in here, supposedly banned when creation
+  { pw_1: 'stored_password', pw_2: ' ' },
+  { pw_1: 'stored_password', pw_2: null },
+  { pw_1: null, pw_2: 'stored_password' },
+  { pw_1: null, pw_2: null },
+])('04_01:matched_password', async ({ pw_1, pw_2 }) => {
+  const hashed =
+    typeof pw_2 === 'string'
+      ? await bcrypt.hash(pw_2 as unknown as string, Number(process.env.PASSWORD_SALT_ROUND))
+      : pw_2;
+  await expect(
+    validate_prev_passwords(pw_1 as unknown as string, hashed as unknown as string)
+  ).rejects.toThrow();
+});
+
+//  remarks: (04_03) false type, supposedly unable to process false types by type checks
+it.each([
+  { pw_1: 123, pw_2: 'stored_password' },
+  { pw_1: new Date(), pw_2: 'stored_password' },
+  { pw_1: true, pw_2: 'stored_password' },
+  { pw_1: false, pw_2: 'stored_password' },
+  { pw_1: ['1', '2', '3'], pw_2: 'stored_password' },
+  { pw_1: { key_1: 'val_1', key_2: 'val_2', pw_2: 'stored_password' } },
+])('04_03:false_type', async ({ pw_1, pw_2 }) => {
+  const hashed =
+    typeof pw_2 === 'string'
+      ? await bcrypt.hash(pw_2 as unknown as string, Number(process.env.PASSWORD_SALT_ROUND))
+      : pw_2;
+  await expect(
+    validate_prev_passwords(pw_1 as unknown as string, hashed as unknown as string)
+  ).rejects.toThrow();
 });

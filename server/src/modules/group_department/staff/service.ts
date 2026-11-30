@@ -40,8 +40,8 @@ class StaffService extends BaseService<TStaffBase & TSchemaBase> {
     //  remarks: handling data types
     //  1. pagination-related
     const MAX_PAGE_LIMIT = 100;
-    let page_current: number = Math.max(1, Number(page_opts.page_current) || 1);
-    let page_limit: number = Math.min(MAX_PAGE_LIMIT, Number(page_opts.page_limit) || 20);
+    const page_current: number = Math.max(1, Number(page_opts.page_current) || 1);
+    const page_limit: number = Math.min(MAX_PAGE_LIMIT, Number(page_opts.page_limit) || 20);
     const formatted_page_opts = {
       page_current: page_current,
       page_limit: page_limit,
@@ -60,7 +60,7 @@ class StaffService extends BaseService<TStaffBase & TSchemaBase> {
 
     //  3. filtering-related
     const filter_params = filter_opts.filter_params || {};
-    let formatted_filter_opts: Record<string, any> = {
+    const formatted_filter_opts: Record<string, any> = {
       name: format_text(filter_params.filter_name),
       email: format_email(filter_params.filter_email),
       gender: format_enum(filter_params.filter_gender, enum_gender_obj),

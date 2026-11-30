@@ -18,6 +18,18 @@ This file records the major version changes of the project.
 
 <br/>
 
+
+## [1.0.7] - Nov 29, 2026
+
+### Added
+
+- implemented unit tests for `auth/utils/handler.ts`.
+
+### Edited
+
+- applied and format with eslint standard.
+
+
 ## [1.0.6] - Oct 08, 2026
 
 <i>Objective: finalise the preliminary MVP product for online deployment.</i>

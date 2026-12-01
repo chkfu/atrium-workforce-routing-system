@@ -171,7 +171,7 @@ export function access_check_password_changed(
   const result: boolean =
     !!user.pw_changed_at && new Date(decoded.iat * 1000) < new Date(user.pw_changed_at);
   if (result) {
-    const err_msg = '[AuthController] error: password changed, please login again';
+    const err_msg = '[AuthController] error: password was changed, please login again';
     loggers.auth_logger.error(err_msg);
     throw new AuthError(401, err_msg);
   }

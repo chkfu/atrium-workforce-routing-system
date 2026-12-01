@@ -10,6 +10,7 @@ import {
   clear_cookie_token,
   verify_token_jwt,
   access_check_user_exist,
+  access_check_password_changed,
 } from '../../../auth/utils/handlers';
 import bcrypt from 'bcrypt';
 import dotenv from 'dotenv';
@@ -18,6 +19,8 @@ import { promisify } from 'util';
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import UserService from '../../../auth/service';
 import AuthError from '../../../util/errors/AuthError';
+import { TUserBase } from '../../../util/types/schema_types';
+import { decode } from 'punycode';
 
 //  Section: setup dotenv
 
@@ -347,6 +350,7 @@ describe('auth:handler:clear_cookie_token', () => {
 });
 
 //  Target: verify_token_jwt
+
 describe('auth:handler:verify_token_jwt', () => {
   //  remarks: (08_01) accept case with decoded jwt token matched
   it.each([
@@ -406,7 +410,11 @@ describe('auth:handler:access_check_user_exist', () => {
   //  remarks: (09_01) valid case
   it.each([{ id: 1 }])('(09_01) valid case', async ({ id }) => {
     //  remarks: crate virtualised data records
-    const fake_user = { id: id, iat: new Date(2024, 1, 1), exp: new Date(2025, 1, 1) };
+    const fake_user = {
+      id: id,
+      pw_changed_at: new Date(2024, 1, 1),
+      pw_updated_at: new Date(2025, 1, 1),
+    };
     const decoded = {
       id: id,
       iat: new Date(2024, 1, 1).getTime() / 1000,
@@ -422,7 +430,11 @@ describe('auth:handler:access_check_user_exist', () => {
   //  remarks: (09_02) empty or negatives
   it.each([{ id: null }, { id: -1 }])('(09_02) empty_negatives', async ({ id }) => {
     //  remarks: crate virtualised data records
-    const fake_user = { id: id, iat: new Date(2024, 1, 1), exp: new Date(2025, 1, 1) };
+    const fake_user = {
+      id: id,
+      pw_changed_at: new Date(2024, 1, 1),
+      pw_updated_at: new Date(2025, 1, 1),
+    };
     const decoded = {
       id: 1,
       iat: new Date(2024, 1, 1).getTime() / 1000,
@@ -443,7 +455,11 @@ describe('auth:handler:access_check_user_exist', () => {
     '(09_03) false_type',
     async ({ id }) => {
       //  remarks: crate virtualised data records
-      const fake_user = { id: id, iat: new Date(2024, 1, 1), exp: new Date(2025, 1, 1) };
+      const fake_user = {
+        id: id,
+        pw_changed_at: new Date(2024, 1, 1),
+        pw_updated_at: new Date(2025, 1, 1),
+      };
       const decoded = {
         id: 1,
         iat: new Date(2024, 1, 1).getTime() / 1000,
@@ -469,7 +485,11 @@ describe('auth:handler:access_check_user_exist', () => {
     { id: Number.MAX_SAFE_INTEGER },
   ])('(09_04) unmatched_id', async ({ id }) => {
     //  remarks: crate virtualised data records
-    const fake_user = { id: id, iat: new Date(2024, 1, 1), exp: new Date(2025, 1, 1) };
+    const fake_user = {
+      id: id,
+      pw_changed_at: new Date(2024, 1, 1),
+      pw_updated_at: new Date(2025, 1, 1),
+    };
     const decoded = {
       id: 1,
       iat: new Date(2024, 1, 1).getTime() / 1000,
@@ -483,5 +503,159 @@ describe('auth:handler:access_check_user_exist', () => {
     const service_class = { get_record_by_id } as unknown as UserService;
     //  remarks: pairing
     await expect(access_check_user_exist(service_class, decoded)).rejects.toThrow();
+  });
+});
+
+//  Target: access_check_password_changed
+
+describe('auth:handler:access_check_password_changed', () => {
+  const date_now = Number(Date.now());
+  const pace_s = 1000;
+
+  //  remarks: (10_01) access_check_password_changed
+  it.each([
+    //  1. never change password
+    {
+      user: {
+        id: 1,
+        user_changed_at: null,
+        user_reset_exp: null,
+      },
+      decoded: {
+        id: 1,
+        iat: date_now - pace_s,
+        exp: date_now + pace_s,
+      },
+    },
+    //  2. change slightly before the token issued
+    {
+      user: {
+        id: 1,
+        user_changed_at: date_now - pace_s - 50,
+        user_reset_exp: Number(date_now + pace_s),
+      },
+      decoded: {
+        id: 1,
+        iat: Number(date_now - pace_s),
+        exp: Number(date_now + pace_s),
+      },
+    },
+    //  3. equal in change at and token issue
+    {
+      user: {
+        id: 1,
+        user_changed_at: Number(date_now - pace_s),
+        user_reset_exp: Number(date_now + pace_s),
+      },
+      decoded: {
+        id: 1,
+        iat: Number(date_now - pace_s),
+        exp: Number(date_now + pace_s),
+      },
+    },
+    //  4. equal in exp at and token exp
+    {
+      user: {
+        id: 1,
+        user_changed_at: Number(date_now - pace_s - 500),
+        user_reset_exp: Number(date_now + pace_s),
+      },
+      decoded: {
+        id: 1,
+        iat: Number(date_now - pace_s),
+        exp: Number(date_now + pace_s),
+      },
+    },
+
+    //  5. equal in exp at and token exp
+    {
+      user: {
+        id: 1,
+        user_changed_at: Number(Date.now() - pace_s - 500),
+        user_reset_exp: Number(Date.now() + pace_s),
+      },
+      decoded: {
+        id: 1,
+        iat: Number(Date.now() - pace_s),
+        exp: Number(Date.now() + pace_s),
+      },
+    },
+  ])('(10_01) valid_case', async ({ user, decoded }) => {
+    const fake_user = {
+      id: user['id'],
+      pw_changed_at: user['user_changed_at'],
+      pw_reset_expired: user['user_reset_exp'],
+    } as unknown as TUserBase;
+    //  reamrks: compulsory element needed, both id and token
+    expect(user['id']).toEqual(decoded['id']);
+    expect(decoded['id']).toEqual(expect.any(Number));
+    expect(decoded['iat']).toEqual(expect.any(Number));
+    expect(decoded['exp']).toEqual(expect.any(Number));
+    //  remarks: reasonable date assigned
+    if (user['user_changed_at']) {
+      expect(user.user_changed_at).toBeLessThanOrEqual(decoded['iat']);
+    }
+    if (user['user_reset_exp']) {
+      expect(user['user_reset_exp']).toBeGreaterThanOrEqual(decoded['exp']);
+    }
+    //  remarks: check result - jwt iat/exp are in seconds (handler does iat * 1000)
+    const decoded_s = { ...decoded, iat: decoded.iat / 1000, exp: decoded.exp / 1000 };
+    expect(access_check_password_changed(fake_user, decoded_s)).toBeUndefined();
+  });
+
+  //  remarks: (10_02) unmatched cases
+  it.each([
+    //  1. change slightly later the token issued
+    {
+      user: {
+        id: 1,
+        user_changed_at: date_now - pace_s + 50,
+        user_reset_exp: Number(date_now + pace_s),
+      },
+      decoded: {
+        id: 1,
+        iat: Number(date_now - pace_s),
+        exp: Number(date_now + pace_s),
+      },
+    },
+    //  2. out of range in exp at and token exp
+    {
+      user: {
+        id: 1,
+        user_changed_at: Number(date_now - pace_s + 500),
+        user_reset_exp: Number(date_now + pace_s),
+      },
+      decoded: {
+        id: 1,
+        iat: Number(date_now - pace_s),
+        exp: Number(date_now + pace_s),
+      },
+    },
+    //  3. out of range in exp at and token exp
+    {
+      user: {
+        id: 1,
+        user_changed_at: Number(date_now - pace_s + 500),
+        user_reset_exp: Number(date_now + pace_s),
+      },
+      decoded: {
+        id: 1,
+        iat: Number(date_now - pace_s),
+        exp: Number(date_now + pace_s),
+      },
+    },
+  ])('(10_02) unmatched_vals', async ({ user, decoded }) => {
+    const fake_user = {
+      id: user['id'],
+      pw_changed_at: user['user_changed_at'],
+      pw_reset_expired: user['user_reset_exp'],
+    } as unknown as TUserBase;
+    //  remarks: compulsory token setup requirement
+    if (user['user_changed_at']) {
+      expect(user.user_changed_at).toBeGreaterThan(decoded['iat']);
+    }
+    //  learnt: jwt numbers * 1000 times than the Number(date)
+    const decoded_s = { ...decoded, iat: decoded.iat / 1000, exp: decoded.exp / 1000 };
+    expect(() => access_check_password_changed(fake_user, decoded_s)).toThrow(AuthError);
   });
 });

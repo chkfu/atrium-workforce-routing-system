@@ -1,3 +1,5 @@
 .vercel
 .env*
 test.env*
+package*
+.toml

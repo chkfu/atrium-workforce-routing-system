@@ -6,3 +6,5 @@ coverage
 .vscode
 .idea
 *.lock
+logs/*
+.log

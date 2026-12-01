@@ -1,5 +1,4 @@
-import { describe, it, expect, beforeAll, jest } from '@jest/globals';
-
+import { describe, it, expect, jest, beforeAll } from '@jest/globals';
 import { Response } from 'express';
 import {
   validate_new_passwords,
@@ -9,11 +8,12 @@ import {
   sign_jwt_token,
   set_cookie_token,
   clear_cookie_token,
+  verify_token_jwt,
 } from '../../../auth/utils/handlers';
 import bcrypt from 'bcrypt';
-import { before } from 'node:test';
 import dotenv from 'dotenv';
 import path from 'path';
+import { promisify } from 'util';
 import jwt, { JwtPayload } from 'jsonwebtoken';
 
 //  Section: setup dotenv
@@ -324,8 +324,9 @@ describe('auth:handler:set_cookie_token', () => {
 //  Target: clear_cookie_token
 
 describe('auth:handler:clear_cookie_token', () => {
-  it('', () => {
+  it('(07_01) valid_clear', () => {
     //  remarks: fake response
+    //  learnt: the build-in res.clearCookie need to be forged, instead of the empty cookie object
     const clearCookie = jest.fn();
     const res = { clearCookie } as unknown as Response;
     //  remakrs: clean cookie (no token info)
@@ -342,12 +343,57 @@ describe('auth:handler:clear_cookie_token', () => {
   });
 });
 
-// //  remarks: clear jwt details for logout
-// export function clear_cookie_token(res: Response) {
-//   res.clearCookie('jwt', {
-//     httpOnly: true,
-//     //  remarks: refers to earlier comment at set_cookie_token about CORS
-//     secure: process.env.NODE_ENV === 'production',
-//     sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-//   });
-// }
+//  Target: verify_token_jwt
+describe('auth:handler:verify_token_jwt', () => {
+  //  remarks: (08_01) accept case with decoded jwt token matched
+  it.each([
+    { id: 1 },
+    { id: 100 },
+    { id: 1000 },
+    { id: Number.MAX_SAFE_INTEGER - 1 },
+    { id: Number.MAX_SAFE_INTEGER },
+  ])('(08_01) valid_case', async ({ id }) => {
+    //  remarks: create new token and decoded it immediately
+    const input_token = (await sign_jwt_token(id)) as unknown as string;
+    const decoded = await verify_token_jwt(input_token);
+    //  remarks: matching decoded id with input id
+    await expect(decoded.id).toBe(id);
+  });
+
+  //  remarks: (08_03) false type
+  it.each([{ input_token: '' }, { input_token: null }])(
+    '(08_02) empty_vals',
+    async ({ input_token }) => {
+      //  remarks: matching decoded id with input id
+      await expect(verify_token_jwt(input_token as unknown as string)).rejects.toThrow();
+    }
+  );
+
+  //  remarks: (08_03) unmatched token id
+  it.each([
+    { id: 1 },
+    { id: 100 },
+    { id: 1000 },
+    { id: Number.MAX_SAFE_INTEGER - 1 },
+    { id: Number.MAX_SAFE_INTEGER },
+  ])('(08_03) unmatched_id', async ({ id }) => {
+    //  remarks: create new token and decoded it immediately
+    const input_token = (await sign_jwt_token(42)) as unknown as string;
+    const decoded = await verify_token_jwt(input_token);
+    //  remarks: matching decoded id with input id
+    await expect(decoded.id).not.toBe(id);
+  });
+
+  //  remarks: (08_04) false type
+  it.each([
+    { input_token: 123 },
+    { input_token: new Date() },
+    { input_token: true },
+    { input_token: false },
+    { input_token: ['1', '2', '3'] },
+    { input_token: { key_1: 'val_1', key_2: 'val_2' } },
+  ])('(08_04) unmatched_id', async ({ input_token }) => {
+    //  remarks: matching decoded id with input id
+    await expect(verify_token_jwt(input_token as unknown as string)).rejects.toThrow();
+  });
+});

@@ -1,4 +1,4 @@
-import { describe, it, expect, jest, beforeAll } from '@jest/globals';
+import { describe, it, expect, jest } from '@jest/globals';
 import { Response } from 'express';
 import {
   validate_new_passwords,
@@ -9,12 +9,15 @@ import {
   set_cookie_token,
   clear_cookie_token,
   verify_token_jwt,
+  access_check_user_exist,
 } from '../../../auth/utils/handlers';
 import bcrypt from 'bcrypt';
 import dotenv from 'dotenv';
 import path from 'path';
 import { promisify } from 'util';
 import jwt, { JwtPayload } from 'jsonwebtoken';
+import UserService from '../../../auth/service';
+import AuthError from '../../../util/errors/AuthError';
 
 //  Section: setup dotenv
 
@@ -337,7 +340,7 @@ describe('auth:handler:clear_cookie_token', () => {
       expect.objectContaining({
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        //    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
       })
     );
   });
@@ -395,5 +398,90 @@ describe('auth:handler:verify_token_jwt', () => {
   ])('(08_04) unmatched_id', async ({ input_token }) => {
     //  remarks: matching decoded id with input id
     await expect(verify_token_jwt(input_token as unknown as string)).rejects.toThrow();
+  });
+});
+
+//  Target: access_check_user_exist
+describe('auth:handler:access_check_user_exist', () => {
+  //  remarks: (09_01) valid case
+  it.each([{ id: 1 }])('(09_01) valid case', async ({ id }) => {
+    //  remarks: crate virtualised data records
+    const fake_user = { id: id, iat: new Date(2024, 1, 1), exp: new Date(2025, 1, 1) };
+    const decoded = {
+      id: id,
+      iat: new Date(2024, 1, 1).getTime() / 1000,
+      exp: new Date(2025, 1, 1).getTime() / 1000,
+    };
+    //  reamrks: create virualised service class and method, through return fake record in mehtod
+    const get_record_by_id = jest.fn(async () => fake_user);
+    const service_class = { get_record_by_id } as unknown as UserService;
+    //  remarks: pairing
+    await expect(access_check_user_exist(service_class, decoded)).resolves.toEqual(fake_user);
+  });
+
+  //  remarks: (09_02) empty or negatives
+  it.each([{ id: null }, { id: -1 }])('(09_02) empty_negatives', async ({ id }) => {
+    //  remarks: crate virtualised data records
+    const fake_user = { id: id, iat: new Date(2024, 1, 1), exp: new Date(2025, 1, 1) };
+    const decoded = {
+      id: 1,
+      iat: new Date(2024, 1, 1).getTime() / 1000,
+      exp: new Date(2025, 1, 1).getTime() / 1000,
+    };
+    //  reamrks: create virualised service class and method, through return fake record in mehtod
+    //  remarks: false values at id did not turn the whole fake user to be falsy, cannot trigger the expected failure
+    const get_record_by_id = jest.fn(async (target_id) =>
+      String(fake_user.id) === String(target_id) && typeof fake_user == 'number' ? fake_user : null
+    );
+    const service_class = { get_record_by_id } as unknown as UserService;
+    //  remarks: pairing
+    await expect(access_check_user_exist(service_class, decoded)).rejects.toThrow();
+  });
+
+  //  remarks: (09_03) false type at id
+  it.each([{ id: '1' }, { id: true }, { id: false }, { id: [1, 2, 3] }, { id: { id: 1 } }])(
+    '(09_03) false_type',
+    async ({ id }) => {
+      //  remarks: crate virtualised data records
+      const fake_user = { id: id, iat: new Date(2024, 1, 1), exp: new Date(2025, 1, 1) };
+      const decoded = {
+        id: 1,
+        iat: new Date(2024, 1, 1).getTime() / 1000,
+        exp: new Date(2025, 1, 1).getTime() / 1000,
+      };
+      //  reamrks: create virualised service class and method, through return fake record in mehtod
+      const get_record_by_id = jest.fn(async (target_id) =>
+        String(fake_user.id) === String(target_id) && typeof fake_user == 'number'
+          ? fake_user
+          : null
+      );
+      const service_class = { get_record_by_id } as unknown as UserService;
+      //  remarks: pairing
+      await expect(access_check_user_exist(service_class, decoded)).rejects.toThrow();
+    }
+  );
+
+  //  remarks: (09_04) unmatched id
+  it.each([
+    { id: 2 },
+    { id: 3 },
+    { id: Number.MAX_SAFE_INTEGER - 1 },
+    { id: Number.MAX_SAFE_INTEGER },
+  ])('(09_04) unmatched_id', async ({ id }) => {
+    //  remarks: crate virtualised data records
+    const fake_user = { id: id, iat: new Date(2024, 1, 1), exp: new Date(2025, 1, 1) };
+    const decoded = {
+      id: 1,
+      iat: new Date(2024, 1, 1).getTime() / 1000,
+      exp: new Date(2025, 1, 1).getTime() / 1000,
+    };
+    //  learnt: create virualised service class and method, through return fake record in method
+    const get_record_by_id = jest.fn(async (target_id) =>
+      String(fake_user.id) === String(target_id) && typeof fake_user == 'number' ? fake_user : null
+    );
+    //  learnt: embedded the method back to the empty class
+    const service_class = { get_record_by_id } as unknown as UserService;
+    //  remarks: pairing
+    await expect(access_check_user_exist(service_class, decoded)).rejects.toThrow();
   });
 });

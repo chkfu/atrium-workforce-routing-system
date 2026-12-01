@@ -169,7 +169,7 @@ export function access_check_password_changed(
   //  remarks: in here, decoded.iat has less digit in format, * 1000 for matching
   //  remarks: pw_changed_at is null until a password reset ever happens - treat that as "never invalidated"
   const result: boolean =
-    !!user.pw_changed_at && new Date(decoded.iat * 1000) > new Date(user.pw_changed_at);
+    !!user.pw_changed_at && new Date(decoded.iat * 1000) < new Date(user.pw_changed_at);
   if (result) {
     const err_msg = '[AuthController] error: password changed, please login again';
     loggers.auth_logger.error(err_msg);

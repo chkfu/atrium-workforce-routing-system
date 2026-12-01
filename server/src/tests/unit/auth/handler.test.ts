@@ -8,6 +8,7 @@ import {
   hash_password_bcrypt,
   sign_jwt_token,
   set_cookie_token,
+  clear_cookie_token,
 } from '../../../auth/utils/handlers';
 import bcrypt from 'bcrypt';
 import { before } from 'node:test';
@@ -319,3 +320,34 @@ describe('auth:handler:set_cookie_token', () => {
     expect(() => set_cookie_token(res, token as unknown as string)).toThrow();
   });
 });
+
+//  Target: clear_cookie_token
+
+describe('auth:handler:clear_cookie_token', () => {
+  it('', () => {
+    //  remarks: fake response
+    const clearCookie = jest.fn();
+    const res = { clearCookie } as unknown as Response;
+    //  remakrs: clean cookie (no token info)
+    clear_cookie_token(res);
+    //  remarks:
+    expect(clearCookie).toHaveBeenCalledWith(
+      'jwt',
+      expect.objectContaining({
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        //    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      })
+    );
+  });
+});
+
+// //  remarks: clear jwt details for logout
+// export function clear_cookie_token(res: Response) {
+//   res.clearCookie('jwt', {
+//     httpOnly: true,
+//     //  remarks: refers to earlier comment at set_cookie_token about CORS
+//     secure: process.env.NODE_ENV === 'production',
+//     sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+//   });
+// }

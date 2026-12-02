@@ -11,7 +11,7 @@ import {
   verify_token_jwt,
   access_check_user_exist,
   access_check_password_changed,
-  generate_password_reset_token
+  generate_password_reset_token,
 } from '../../../auth/utils/handlers';
 import bcrypt from 'bcrypt';
 import dotenv from 'dotenv';
@@ -664,8 +664,8 @@ describe('auth:handler:access_check_password_changed', () => {
 describe('auth:handler:generate_password_reset_token', () => {
   it('(11_01) valid_case', () => {
     //  remarks: only simple method to returned hased string value (random)
-    const { reset_token, hashed_token } = generate_password_reset_token()
-    expect(typeof reset_token).toEqual('string')
-    expect(typeof hashed_token).toEqual('string')
-  })
-})
+    const { reset_token, hashed_token } = generate_password_reset_token();
+    expect(typeof reset_token).toEqual('string');
+    expect(typeof hashed_token).toEqual('string');
+  });
+});

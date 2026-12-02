@@ -5,7 +5,7 @@ import loggers from '../infra/loggers';
 
 // Repository class
 
-class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
+export class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
   // Constructor
   constructor(
     table: string,

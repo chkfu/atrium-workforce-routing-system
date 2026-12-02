@@ -8,7 +8,7 @@ const config: Config = {
   collectCoverage: true,
   coverageReporters: ['text', 'lcov'],
   testEnvironment: 'node',
-  collectCoverageFrom: ['src/**/*.ts', '!src/tests/**'],
+  collectCoverageFrom: ['src/**/*.ts', '!src/tests/**', '!src/app.ts', '!src/util/**'],
 };
 
 export default config;

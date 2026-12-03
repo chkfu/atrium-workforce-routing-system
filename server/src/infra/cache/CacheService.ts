@@ -27,8 +27,8 @@ class CacheService {
 
   //  remarks: use `table:all` for overall key or `table:id` for specific's key
   public create_key(tb_name: string, id?: string) {
-    const clean_tb = String(tb_name).trim().toLowerCase();
-    const clean_id = id ? String(id).trim().toLowerCase() : 'all';
+    const clean_tb = String(tb_name).trim().toLowerCase().replace(' ', '');
+    const clean_id = id ? String(id).trim().toLowerCase().replace(' ', '') : 'all';
     return `${clean_tb}:${clean_id}`;
   }
 
@@ -36,19 +36,19 @@ class CacheService {
   public validate_key(key: string) {
     if (!key || key.trim() === '')
       throw new ValueError(400, `[${this.name}] invalid cache key found.`);
-    return key.trim().toLowerCase();
+    return key.trim().toLowerCase().replace(' ', '');
   }
 
   //  2. lock related methods
 
   //  remarks: acquire lock to prevent race competition, ensure db updates remain in order
-  public async acquire_lock(tb_name: string, id: string) {
+  public async acquire_lock(tb_name: string, id: string, ttl: number = this.lock_ttl) {
     const cached_key: string = this.create_key(tb_name, id);
     //  remarks: get validated key
     const lock_key: string = `lock:${this.validate_key(cached_key)}`;
     const result = await this.redis.set(lock_key, 'locked', {
       NX: true, // remarks: only exercise when key is exist, else ignore.
-      EX: this.lock_ttl,
+      EX: ttl,
     });
     return result ? true : false;
   }
@@ -91,7 +91,7 @@ class CacheService {
   }
 
   //  POSR Method
-  public async set_cache(cached_key: string, cached_val: any) {
+  public async set_cache(cached_key: string, cached_val: any, ttl: number = this.query_ttl) {
     //  error handling
     if (cached_key === undefined || cached_val === undefined || cached_val == null) {
       throw new ValueError(400, `[${this.name}] failed to set cached with invalid key,`);
@@ -102,7 +102,7 @@ class CacheService {
     const result = await this.redis.set(cached_key, stringified, {
       // learnt: random * 30 for the 10% jitters, prevent overloading
       // remarks: if true, prevent override, as outdated record will be deleted each post/patch
-      EX: this.query_ttl,
+      EX: ttl,
     });
     return result;
   }

@@ -33,6 +33,7 @@ describe('infra:cache:set_cache', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
+  //  remarks; (01_01) valid cases
   it.each([
     { key: randomUUID(), value: 'item 1 recorded.' },
     { key: randomUUID(), value: true },
@@ -45,6 +46,17 @@ describe('infra:cache:set_cache', () => {
       EX: expect.any(Number),
     });
   });
+  //  remarks: (01_02) invalid case, with invalid or empty key / values
+  it.each([
+    { key: randomUUID(), value: undefined },
+    { key: randomUUID(), value: null },
+    { key: undefined as unknown as string, value: 'item 1 recorded.' },
+    { key: '', value: 'item 1 recorded.' },
+    { key: '   ', value: 'item 1 recorded.' },
+  ])('(01_02) invalid_case', async ({ key, value }) => {
+    await expect(cache_service.set_cache(key, value)).rejects.toThrow();
+    expect((redis as RedisClientType).set).not.toHaveBeenCalled();
+  });
 });
 
 //  remarks: (02) test get method, require to ensure set method is working first
@@ -52,6 +64,7 @@ describe('infra:cache:get_cache', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
+  //  remarks: (02_01) valid cases
   it.each([
     { key: randomUUID(), value: 'item 1 recorded.' },
     { key: randomUUID(), value: true },
@@ -64,6 +77,16 @@ describe('infra:cache:get_cache', () => {
     expect((redis as RedisClientType).get).toHaveBeenCalledWith(key);
     expect(output).toEqual(value);
   });
+  //  remarks: (02_02) invalid case, with missing key
+  it.each([{ key: randomUUID() }])('(02_02) missing_key', async ({ key }) => {
+    await expect(cache_service.get_cache(key)).resolves.toBeNull();
+    expect((redis as RedisClientType).get).toHaveBeenCalledWith(key);
+  });
+  //  remarks: (02_03) invalid case, with invalid key
+  it.each([{ key: '' }, { key: '   ' }])('(02_03) invalid_key', async ({ key }) => {
+    await expect(cache_service.get_cache(key)).rejects.toThrow();
+    expect((redis as RedisClientType).get).not.toHaveBeenCalled();
+  });
 });
 
 //  remarks: (03) test del method, require to ensure set method is working first
@@ -71,6 +94,7 @@ describe('infra:cache:del_cache', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
+  //  remarks: (03_01) valid cases
   it.each([
     { key: randomUUID(), value: 'item 1 recorded.' },
     { key: randomUUID(), value: true },
@@ -82,6 +106,11 @@ describe('infra:cache:del_cache', () => {
     expect(await cache_service.del_cache(key)).toBeUndefined();
     expect((redis as RedisClientType).del).toHaveBeenCalledWith(key);
   });
+  //  remakrs: (03_02): invalid case with invalid keys
+  it.each([{ key: '' }, { key: '   ' }])('(03_02) invalid_key', async ({ key }) => {
+    await expect(cache_service.del_cache(key)).rejects.toThrow();
+    expect((redis as RedisClientType).del).not.toHaveBeenCalled();
+  });
 });
 
 //  remarks: (04) test del pattern method (for overall), require to ensure set method is working first
@@ -89,7 +118,7 @@ describe('infra:cache:del_pattern', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
-  //  remarks: all record with the pattern to be removed
+  //  remarks: (04_01) all record with the pattern to be removed
   beforeEach(() => {
     jest.clearAllMocks();
   })
@@ -141,6 +170,7 @@ describe('infra:cache:del_pattern', () => {
 //  remarks: (05) create key labelling
 
 describe('infra:cache:create_key', () => {
+  //  remarks: (05_01) valid case
   beforeEach(() => {
     jest.clearAllMocks();
   })
@@ -157,6 +187,7 @@ describe('infra:cache:create_key', () => {
 //  remarks: (06) validate key labelling
 
 describe('infra:cache:validate_key', () => {
+  //  remarks: (06_01) valid cases
   beforeEach(() => {
     jest.clearAllMocks();
   })
@@ -164,6 +195,16 @@ describe('infra:cache:validate_key', () => {
     '(06_01) valid_case',
     async ({ key }) => {
       expect(cache_service.validate_key(key)).toEqual(key.trim().toLowerCase().replace(' ', ''));
+    }
+  );
+  // remarks: (06_02) invalid case with invalid keys
+  beforeEach(() => {
+    jest.clearAllMocks();
+  })
+  it.each([{ key: '' }, { key: '   ' }, { key: undefined as unknown as string }])(
+    '(06_02) invalid_case',
+    async ({ key }) => {
+      expect(() => cache_service.validate_key(key)).toThrow();
     }
   );
 });
@@ -284,4 +325,22 @@ describe('infra:cache:handle_lock', () => {
       expect((redis as RedisClientType).del).not.toHaveBeenCalled()
     }
   );
+  beforeEach(() => {
+    jest.clearAllMocks();
+  })
+  it.each([
+    {
+      tb_name: 'user',
+      id: randomUUID(),
+      promise: jest.fn(async () => {
+        throw new Error('task failed');
+      }),
+    },
+  ])('(09_03) task_failed', async ({ tb_name, id, promise }) => {
+    const cached_key: string = cache_service.create_key(tb_name, id);
+    const lock_key: string = `lock:${cache_service.validate_key(cached_key)}`;
+    await expect(cache_service.handle_lock(tb_name, id, promise)).rejects.toThrow('task failed');
+    expect((redis as RedisClientType).del).toHaveBeenCalledWith(lock_key);
+    await expect(cache_service.acquire_lock(tb_name, id)).resolves.toBe(true);
+  });
 });

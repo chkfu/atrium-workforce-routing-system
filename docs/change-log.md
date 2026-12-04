@@ -19,11 +19,11 @@ This file records the major version changes of the project.
 <br/>
 
 
-## [1.0.7] - Nov 29, 2026
+## [1.0.7] - Dec 3, 2026
 
 ### Added
 
-- implemented unit tests for `auth/utils/handler.ts`.
+- implemented unit tests for `auth/utils/handler` and `infra/cache/CacheService`.
 
 ### Edited
 

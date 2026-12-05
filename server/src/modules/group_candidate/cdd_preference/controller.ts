@@ -25,7 +25,7 @@ class CddPrefController extends BaseController<TCddPrefBase & TSchemaBase> {
 
   //  learnt: middleware to restrict record update/deletion by permission rank, or self-access to their own record
   public restrict_batch_to_owner = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, _res: Response, next: NextFunction) => {
       //  remarks: declaration
       const err_msg = '[CddPrefController] error: the action has not been permitted.';
       //  remarks: drop all request which user is not found
@@ -42,7 +42,7 @@ class CddPrefController extends BaseController<TCddPrefBase & TSchemaBase> {
       const id_arr: string[] = req.body._ids.map((id: string | string[]) =>
         typeof id === 'string' ? id : id[0]
       );
-      const records: any[] = await Promise.all(
+      const records: (TCddPrefBase & TSchemaBase)[] = await Promise.all(
         id_arr.map((id) => this.service.get_record_by_id(id))
       );
       //  remarks: grant access by matching every record's candidate_id with the requester
@@ -64,13 +64,26 @@ class CddPrefController extends BaseController<TCddPrefBase & TSchemaBase> {
       if (req.user.user_role !== enum_user_role.candidate) {
         throw new AuthError(403, err_msg);
       }
-      const record_arr: any[] = Array.isArray(req.body[this.table])
+      const record_arr: Record<string, unknown>[] = Array.isArray(req.body[this.table])
         ? req.body[this.table]
         : [req.body];
       const has_restricted_field = record_arr.some((record) =>
         Object.keys(record).some((key) => RESTRICTED_FIELDS.includes(key))
       );
       if (has_restricted_field) throw new AuthError(403, err_msg);
+      const is_create = req.method === 'POST';
+      if (
+        req.user.candidate_id == null ||
+        (is_create && (!Array.isArray(req.body[this.table]) || req.body[this.table].length < 1))
+      ) {
+        throw new AuthError(403, err_msg);
+      }
+      const owns_all = record_arr.every(
+        (record) =>
+          (!is_create && record.candidate_id == null) ||
+          String(record.candidate_id) === String(req.user!.candidate_id)
+      );
+      if (!owns_all) throw new AuthError(403, err_msg);
       return next();
     });
 }

@@ -56,7 +56,10 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
   //  remarks: redis action - update value, if items not found
   public async get_record_batch(
     page_opts: Record<string, number> = { page_current: 1, page_limit: 20 },
-    sort_opts: Record<string, any> = { sort_target: null, sort_order: true }
+    sort_opts: { sort_target: string | null; sort_order: boolean } = {
+      sort_target: null,
+      sort_order: true,
+    }
   ) {
     //  remarks: handling data types
     //  1. pagination-related
@@ -75,14 +78,14 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
         ? column_option
         : null;
     }
-    const sort_order = Boolean(sort_opts.sort_order) ?? true;
+    const sort_order: boolean = sort_opts.sort_order ? true : false;
     const formatted_sort_opts = {
       sort_target: sort_target,
       sort_order: sort_order,
     };
 
     //  3. filtering-related
-    const formatted_filter_opts: Record<string, any> = {
+    const formatted_filter_opts: Record<string, string | number | boolean | null> = {
       //  [INSERT HERE: to be overrode for specific tables]
     };
 
@@ -110,7 +113,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
     //  remarks: in case of spec case as req.params['id'] is an array, normally string
     //  leanrt: express `params` always return string, but not affect in schema types
     const cached_key: string = this.cache_service.create_key(this.table, id);
-    const cached_val: any = await this.cache_service.get_cache(cached_key);
+    const cached_val: unknown = await this.cache_service.get_cache(cached_key);
     if (cached_val) {
       return cached_val;
     }
@@ -149,7 +152,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
   //  POST /api/v1/{table_name}
   //  INPUT: array of record objects
   //  remarks: redis action - remove outdated records, insert new records
-  public create_record_batch = async (obj_arr: any) => {
+  public create_record_batch = async (obj_arr: unknown) => {
     //  remarks: for batch insert, customised inserted values with new string
     //  learnt: prevent sql injection without inserting req.body directly.
     //  learnt: postgre `CREATE` runs in sequence, required Promise for handling batch items
@@ -166,7 +169,7 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
       async () => {
         const result = await Promise.all(
           //  learnt: clear the type with unknown first, then exercise the omit type
-          obj_arr.map(async (el: any) => {
+          obj_arr.map(async (el: Record<string, unknown>) => {
             const new_item = Object.fromEntries(
               this.columns.filter((key) => el[key] !== undefined).map((key) => [key, el[key]])
             ) as unknown as Omit<T, keyof TSchemaBase>;
@@ -199,7 +202,9 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
   //  PATCH  /api/v1/{table_name}
   //  INPUT: array of id strings, single input for each column update (enable null)
   //  remarks: redis action - remove outdated records
-  public update_record_details_batch = async (req_body: Record<string, any>) => {
+  public update_record_details_batch = async (
+    req_body: Record<string, unknown> & { _ids: (string | string[])[] }
+  ) => {
     return await this.cache_service.handle_lock(this.table, this.table, async () => {
       //  remarks: deduplicate ids into an array
       const id_arr: string[] = Array.from(
@@ -234,7 +239,10 @@ abstract class BaseService<T, R extends BaseRepository<T> = BaseRepository<T>> {
   //  INPUT: array of records ids, is_active as boolean
   //  remarks: for recovery for inactive records for flexibility
   //  remarks: redis action - remove outdated records
-  public update_record_active_batch = async (req_body: any) => {
+  public update_record_active_batch = async (req_body: {
+    _ids: (string | string[])[];
+    is_active?: boolean | null;
+  }) => {
     return await this.cache_service.handle_lock(this.table, this.table, async () => {
       //  declarations
       const id_arr: string[] = req_body._ids.map((id: string | string[]) =>

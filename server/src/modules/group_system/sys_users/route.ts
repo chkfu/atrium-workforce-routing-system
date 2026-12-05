@@ -27,21 +27,57 @@ const auth_controller = new AuthController(
 
 router
   .route('/')
-  .get(user_controller.get_record_batch())
-  .post(user_controller.create_record_batch())
-  .patch(user_controller.update_record_details_batch())
-  .patch(user_controller.update_record_active_batch())
+  .get(
+    auth_controller.access_control_token(),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
+    user_controller.get_record_batch()
+  )
+  .post(
+    auth_controller.access_control_token(),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
+    user_controller.create_record_batch()
+  )
+  .patch(
+    auth_controller.access_control_token(),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
+    user_controller.update_record_details_batch()
+  )
+  .delete(
+    auth_controller.access_control_token(),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
+    user_controller.remove_record_batch()
+  );
+
+router
+  .route('/self')
   .patch(
     auth_controller.access_control_token(),
     user_controller.update_record_details_self() //  remarks: user's self-access entry point
-  )
-  .delete(user_controller.remove_record_batch());
+  );
 
-router.route('/activation').patch(user_controller.update_record_active_batch());
+router
+  .route('/activation')
+  .patch(
+    auth_controller.access_control_token(),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
+    user_controller.update_record_active_batch()
+  );
 
-router.route('/empty').delete(user_controller.empty_record_all());
+router
+  .route('/empty')
+  .delete(
+    auth_controller.access_control_token(),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
+    user_controller.empty_record_all()
+  );
 
-router.route('/:id').get(user_controller.get_record_by_id());
+router
+  .route('/:id')
+  .get(
+    auth_controller.access_control_token(),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
+    user_controller.get_record_by_id()
+  );
 
 //  Export
 

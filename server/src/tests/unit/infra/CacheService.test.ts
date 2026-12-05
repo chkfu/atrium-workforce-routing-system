@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
-import { randomUUID, UUID } from 'crypto';
+import { randomUUID } from 'crypto';
 import CacheService from '../../../infra/cache/CacheService';
 import redis from '../../../infra/database/redis';
 import { RedisClientType } from '@redis/client';
@@ -13,7 +13,7 @@ jest.mock('../../../infra/database/redis.ts', () => {
     default: {
       //  remarks: build-in methods in use
       get: jest.fn(async (key: string) => (store.has(key) ? store.get(key) : null)),
-      set: jest.fn(async (key: string, val: any, opts?: { NX?: boolean }) => {
+      set: jest.fn(async (key: string, val: unknown, opts?: { NX?: boolean }) => {
         if (opts?.NX && store.has(key)) return null;
         store.set(key, val);
         return 'OK';

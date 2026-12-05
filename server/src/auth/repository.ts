@@ -135,8 +135,8 @@ export class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
     work_grade: string;
     work_ext?: string | null;
     dept_id?: number | null;
-    date_hired?: Date | null;
-    date_quit?: Date | null;
+    date_hired?: string | null;
+    date_quit?: string | null;
     email: string;
     username: string;
     _password: string;
@@ -221,11 +221,12 @@ export class UserRepository extends BaseRepository<TUserBase & TSchemaBase> {
         "_password" = $1,
         "pw_reset_token" = NULL,
         "pw_reset_expired" = NULL,
+        "pw_changed_at" = $3,
         "updated_at" = CURRENT_TIMESTAMP
       WHERE "${this.primary_key}" = $2
       RETURNING *;
       `,
-      [hashed_password, id]
+      [hashed_password, id, new Date(Date.now() - 1000)]
     );
     return result.rows[0];
   }

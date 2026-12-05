@@ -42,7 +42,7 @@ router
   )
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
     candidate_controller.remove_record_batch()
   );
 
@@ -58,7 +58,7 @@ router
   .route('/empty')
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
     candidate_controller.empty_record_all()
   );
 

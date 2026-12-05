@@ -1,19 +1,17 @@
-import { LargeNumberLike } from 'node:crypto';
-
 //  remarks: normal text
-export const format_text = (str: any): string | null => {
+export const format_text = (str: unknown): string | null => {
   if (!str) return null;
   return String(str).trim().replace(/\s+/g, ' ').toLowerCase();
 };
 
 //  remarks: email address
-export const format_email = (str: any): string | null => {
+export const format_email = (str: unknown): string | null => {
   if (!str) return null;
   return String(str).trim().toLowerCase().replace(/\s/g, '');
 };
 
 //  remarks: enum matching
-export const format_enum = (str: any, valid_enums: string[]): string | null => {
+export const format_enum = (str: unknown, valid_enums: string[]): string | null => {
   if (!str) return null;
   const formatted = String(str).trim().toLowerCase();
   return valid_enums.includes(formatted) ? formatted : null;
@@ -22,7 +20,7 @@ export const format_enum = (str: any, valid_enums: string[]): string | null => {
 //  remarks: number matching
 
 export const format_number = (
-  str: any,
+  str: unknown,
   limit?: number,
   type: string = 'integer'
 ): number | null => {
@@ -39,7 +37,7 @@ export const format_number = (
 };
 
 //  remarks: boolean matching
-export const format_boolean = (str: any): boolean | null => {
+export const format_boolean = (str: unknown): boolean | null => {
   if (!str) return null;
   const formatted = String(str).trim().toLowerCase();
   if (formatted === 'true') return true;
@@ -48,7 +46,7 @@ export const format_boolean = (str: any): boolean | null => {
 };
 
 //  remarks: date matching
-export const format_date = (str: any): string | null => {
+export const format_date = (str: unknown): string | null => {
   if (!str) return null;
   const trimmed = String(str).trim();
   const date_regex = /^\d{4}-\d{2}-\d{2}$/;

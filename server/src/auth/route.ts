@@ -2,6 +2,7 @@ import express from 'express';
 import UserController from './controller';
 import { TUserBase, TSchemaBase } from '../util/types/schema_types';
 import db_structure from '../util/config/db_structure';
+import { enum_user_role } from '../util/enums';
 
 //  Import router
 
@@ -16,7 +17,13 @@ const user_controller = new UserController(
 //  Build routes
 
 //  remarks: sign-up / log-in
-router.route('/register_new_user').post(user_controller.register_new_user());
+router
+  .route('/register_new_user')
+  .post(
+    user_controller.access_control_token(),
+    user_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    user_controller.register_new_user()
+  );
 router.route('/login_user').post(user_controller.login_user());
 router.route('/logout_user').post(user_controller.logout_user());
 

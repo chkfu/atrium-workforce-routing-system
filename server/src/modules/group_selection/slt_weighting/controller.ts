@@ -22,7 +22,7 @@ class SltWeightController extends BaseController<TSltWeightBase & TSchemaBase> {
   //  PATCH /api/v1/{table_name}/:id
   //  remarks: activates the given strategy and deactivates every other one
   public update_record_by_id = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       const id: string = req.params['id'] as string;
       const result = await (this.service as SltWeightService).update_record_by_id(id);
       res.status(200).json({
@@ -36,8 +36,8 @@ class SltWeightController extends BaseController<TSltWeightBase & TSchemaBase> {
   //  POST /api/v1/{table_name}
   //  remarks: new strategy always starts inactive
   public create_record_batch = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
-      const obj_arr: any[] = req.body[this.table];
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
+      const obj_arr: Partial<TSltWeightBase>[] = req.body[this.table];
       if (Array.isArray(obj_arr)) {
         obj_arr.forEach((record) => {
           record.is_active = false;

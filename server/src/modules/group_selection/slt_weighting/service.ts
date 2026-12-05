@@ -1,7 +1,6 @@
 import BaseService from '../../../core/BaseService';
 import SltWeightRepository from './repository';
 import { TSltWeightBase, TSchemaBase } from '../../../util/types/schema_types';
-import ValueError from '../../../util/errors/ValueError';
 
 //  Service class
 

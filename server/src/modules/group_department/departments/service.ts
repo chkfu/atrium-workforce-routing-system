@@ -9,7 +9,6 @@ import {
   format_text,
   format_number,
 } from '../../../util/types/type_formatter';
-import { enum_gender_obj } from '../../../util/enums';
 
 //  Service class
 
@@ -32,8 +31,11 @@ class DepartmentService extends BaseService<TDepartmentBase & TSchemaBase, Depar
   //  remarks: redis action - update value, if items not found
   public async get_record_batch(
     page_opts: Record<string, number> = { page_current: 1, page_limit: 20 },
-    sort_opts: Record<string, any> = { sort_target: null, sort_order: true },
-    filter_opts: Record<string, any> = {}
+    sort_opts: { sort_target: string | null; sort_order: boolean } = {
+      sort_target: null,
+      sort_order: true,
+    },
+    filter_opts: Record<string, Record<string, unknown>> = {}
   ) {
     //  remarks: handling data types
     //  1. pagination-related
@@ -50,7 +52,7 @@ class DepartmentService extends BaseService<TDepartmentBase & TSchemaBase, Depar
       const column_option = String(sort_opts.sort_target).trim();
       sort_target = (this.columns as string[]).includes(column_option) ? column_option : null;
     }
-    const sort_order = Boolean(sort_opts.sort_order) ?? true;
+    const sort_order: boolean = sort_opts.sort_order ? true : false;
     const formatted_sort_opts = {
       sort_target: sort_target,
       sort_order: sort_order,
@@ -58,7 +60,7 @@ class DepartmentService extends BaseService<TDepartmentBase & TSchemaBase, Depar
 
     //  3. filtering-related
     const filter_params = filter_opts.filter_params || {};
-    const formatted_filter_opts: Record<string, any> = {
+    const formatted_filter_opts: Record<string, string | number | boolean | null> = {
       name: format_text(filter_params.filter_name),
       capacity_from: format_number(filter_params.filter_capacity_from, 100, 'integer'),
       capacity_to: format_number(filter_params.filter_capacity_to, 100, 'integer'),

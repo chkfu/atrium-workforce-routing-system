@@ -1,23 +1,101 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="136" failures="0" errors="0" time="15.237">
-  <testsuite name="auth:handler:validate_new_passwords" errors="0" failures="0" skipped="0" timestamp="2026-12-05T13:56:55" time="15.187" tests="136">
-    <testcase classname="auth:handler:validate_new_passwords 01_01:matched_passwords" name="auth:handler:validate_new_passwords 01_01:matched_passwords" time="0.002">
+<testsuites name="jest tests" tests="173" failures="0" errors="0" time="16.329">
+  <testsuite name="infra:cache:set_cache" errors="0" failures="0" skipped="0" timestamp="2026-12-05T16:43:59" time="2.762" tests="37">
+    <testcase classname="infra:cache:set_cache (01_01) check_set" name="infra:cache:set_cache (01_01) check_set" time="0.003">
+    </testcase>
+    <testcase classname="infra:cache:set_cache (01_01) check_set" name="infra:cache:set_cache (01_01) check_set" time="0">
+    </testcase>
+    <testcase classname="infra:cache:set_cache (01_01) check_set" name="infra:cache:set_cache (01_01) check_set" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:set_cache (01_02) invalid_case" name="infra:cache:set_cache (01_02) invalid_case" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:set_cache (01_02) invalid_case" name="infra:cache:set_cache (01_02) invalid_case" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:set_cache (01_02) invalid_case" name="infra:cache:set_cache (01_02) invalid_case" time="0">
+    </testcase>
+    <testcase classname="infra:cache:set_cache (01_02) invalid_case" name="infra:cache:set_cache (01_02) invalid_case" time="0">
+    </testcase>
+    <testcase classname="infra:cache:set_cache (01_02) invalid_case" name="infra:cache:set_cache (01_02) invalid_case" time="0">
+    </testcase>
+    <testcase classname="infra:cache:get_cache (02_01) check_get" name="infra:cache:get_cache (02_01) check_get" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:get_cache (02_01) check_get" name="infra:cache:get_cache (02_01) check_get" time="0">
+    </testcase>
+    <testcase classname="infra:cache:get_cache (02_01) check_get" name="infra:cache:get_cache (02_01) check_get" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:get_cache (02_02) missing_key" name="infra:cache:get_cache (02_02) missing_key" time="0">
+    </testcase>
+    <testcase classname="infra:cache:get_cache (02_03) invalid_key" name="infra:cache:get_cache (02_03) invalid_key" time="0">
+    </testcase>
+    <testcase classname="infra:cache:get_cache (02_03) invalid_key" name="infra:cache:get_cache (02_03) invalid_key" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:del_cache (03_01) check_del" name="infra:cache:del_cache (03_01) check_del" time="0">
+    </testcase>
+    <testcase classname="infra:cache:del_cache (03_01) check_del" name="infra:cache:del_cache (03_01) check_del" time="0">
+    </testcase>
+    <testcase classname="infra:cache:del_cache (03_01) check_del" name="infra:cache:del_cache (03_01) check_del" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:del_cache (03_02) invalid_key" name="infra:cache:del_cache (03_02) invalid_key" time="0">
+    </testcase>
+    <testcase classname="infra:cache:del_cache (03_02) invalid_key" name="infra:cache:del_cache (03_02) invalid_key" time="0">
+    </testcase>
+    <testcase classname="infra:cache:del_pattern (04_01) all_with_pattern" name="infra:cache:del_pattern (04_01) all_with_pattern" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:del_pattern (04_02) not_all_with_pattern" name="infra:cache:del_pattern (04_02) not_all_with_pattern" time="0">
+    </testcase>
+    <testcase classname="infra:cache:create_key (05_01) valid_case" name="infra:cache:create_key (05_01) valid_case" time="0">
+    </testcase>
+    <testcase classname="infra:cache:validate_key (06_01) valid_case" name="infra:cache:validate_key (06_01) valid_case" time="0">
+    </testcase>
+    <testcase classname="infra:cache:validate_key (06_01) valid_case" name="infra:cache:validate_key (06_01) valid_case" time="0">
+    </testcase>
+    <testcase classname="infra:cache:validate_key (06_02) invalid_case" name="infra:cache:validate_key (06_02) invalid_case" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:validate_key (06_02) invalid_case" name="infra:cache:validate_key (06_02) invalid_case" time="0">
+    </testcase>
+    <testcase classname="infra:cache:validate_key (06_02) invalid_case" name="infra:cache:validate_key (06_02) invalid_case" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:acquire_lock (07_01) first_access" name="infra:cache:acquire_lock (07_01) first_access" time="0">
+    </testcase>
+    <testcase classname="infra:cache:acquire_lock (07_02) double_access" name="infra:cache:acquire_lock (07_02) double_access" time="0">
+    </testcase>
+    <testcase classname="infra:cache:acquire_lock (07_03) pararrel_access" name="infra:cache:acquire_lock (07_03) pararrel_access" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:acquire_lock (07_03) pararrel_access" name="infra:cache:acquire_lock (07_03) pararrel_access" time="0">
+    </testcase>
+    <testcase classname="infra:cache:acquire_lock (07_04) lock_limit" name="infra:cache:acquire_lock (07_04) lock_limit" time="0.002">
+    </testcase>
+    <testcase classname="infra:cache:acquire_lock (07_05) cache_limit" name="infra:cache:acquire_lock (07_05) cache_limit" time="0.001">
+    </testcase>
+    <testcase classname="infra:cache:release_lock (08_01) valid_case" name="infra:cache:release_lock (08_01) valid_case" time="0">
+    </testcase>
+    <testcase classname="infra:cache:handle_lock (09_01) valid_case" name="infra:cache:handle_lock (09_01) valid_case" time="0">
+    </testcase>
+    <testcase classname="infra:cache:handle_lock (09_02) duplicate_lock" name="infra:cache:handle_lock (09_02) duplicate_lock" time="0">
+    </testcase>
+    <testcase classname="infra:cache:handle_lock (09_03) task_failed" name="infra:cache:handle_lock (09_03) task_failed" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="auth:handler:validate_new_passwords" errors="0" failures="0" skipped="0" timestamp="2026-12-05T16:43:59" time="16.013" tests="136">
+    <testcase classname="auth:handler:validate_new_passwords 01_01:matched_passwords" name="auth:handler:validate_new_passwords 01_01:matched_passwords" time="0.003">
+    </testcase>
+    <testcase classname="auth:handler:validate_new_passwords 01_01:matched_passwords" name="auth:handler:validate_new_passwords 01_01:matched_passwords" time="0.003">
     </testcase>
     <testcase classname="auth:handler:validate_new_passwords 01_01:matched_passwords" name="auth:handler:validate_new_passwords 01_01:matched_passwords" time="0">
     </testcase>
     <testcase classname="auth:handler:validate_new_passwords 01_01:matched_passwords" name="auth:handler:validate_new_passwords 01_01:matched_passwords" time="0">
     </testcase>
-    <testcase classname="auth:handler:validate_new_passwords 01_01:matched_passwords" name="auth:handler:validate_new_passwords 01_01:matched_passwords" time="0">
+    <testcase classname="auth:handler:validate_new_passwords 01_01:matched_passwords" name="auth:handler:validate_new_passwords 01_01:matched_passwords" time="0.001">
     </testcase>
     <testcase classname="auth:handler:validate_new_passwords 01_01:matched_passwords" name="auth:handler:validate_new_passwords 01_01:matched_passwords" time="0">
     </testcase>
-    <testcase classname="auth:handler:validate_new_passwords 01_01:matched_passwords" name="auth:handler:validate_new_passwords 01_01:matched_passwords" time="0">
-    </testcase>
-    <testcase classname="auth:handler:validate_new_passwords 01_02:unmatched_password:missing" name="auth:handler:validate_new_passwords 01_02:unmatched_password:missing" time="0.002">
+    <testcase classname="auth:handler:validate_new_passwords 01_02:unmatched_password:missing" name="auth:handler:validate_new_passwords 01_02:unmatched_password:missing" time="0.003">
     </testcase>
     <testcase classname="auth:handler:validate_new_passwords 01_02:unmatched_password:missing" name="auth:handler:validate_new_passwords 01_02:unmatched_password:missing" time="0.001">
     </testcase>
-    <testcase classname="auth:handler:validate_new_passwords 01_02:unmatched_password:missing" name="auth:handler:validate_new_passwords 01_02:unmatched_password:missing" time="0.001">
+    <testcase classname="auth:handler:validate_new_passwords 01_02:unmatched_password:missing" name="auth:handler:validate_new_passwords 01_02:unmatched_password:missing" time="0">
+    </testcase>
+    <testcase classname="auth:handler:validate_new_passwords 01_03:unmatched_passwords" name="auth:handler:validate_new_passwords 01_03:unmatched_passwords" time="0.001">
     </testcase>
     <testcase classname="auth:handler:validate_new_passwords 01_03:unmatched_passwords" name="auth:handler:validate_new_passwords 01_03:unmatched_passwords" time="0.001">
     </testcase>
@@ -29,27 +107,25 @@
     </testcase>
     <testcase classname="auth:handler:validate_new_passwords 01_03:unmatched_passwords" name="auth:handler:validate_new_passwords 01_03:unmatched_passwords" time="0.001">
     </testcase>
-    <testcase classname="auth:handler:validate_new_passwords 01_03:unmatched_passwords" name="auth:handler:validate_new_passwords 01_03:unmatched_passwords" time="0.003">
+    <testcase classname="auth:handler:validate_new_passwords 01_04:false_type" name="auth:handler:validate_new_passwords 01_04:false_type" time="0">
     </testcase>
     <testcase classname="auth:handler:validate_new_passwords 01_04:false_type" name="auth:handler:validate_new_passwords 01_04:false_type" time="0">
     </testcase>
     <testcase classname="auth:handler:validate_new_passwords 01_04:false_type" name="auth:handler:validate_new_passwords 01_04:false_type" time="0.001">
     </testcase>
-    <testcase classname="auth:handler:validate_new_passwords 01_04:false_type" name="auth:handler:validate_new_passwords 01_04:false_type" time="0">
+    <testcase classname="auth:handler:validate_prev_passwords 02_01:matched_password" name="auth:handler:validate_prev_passwords 02_01:matched_password" time="0.152">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 02_01:matched_password" name="auth:handler:validate_prev_passwords 02_01:matched_password" time="0.14">
-    </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 02_01:matched_password" name="auth:handler:validate_prev_passwords 02_01:matched_password" time="0.134">
+    <testcase classname="auth:handler:validate_prev_passwords 02_01:matched_password" name="auth:handler:validate_prev_passwords 02_01:matched_password" time="0.137">
     </testcase>
     <testcase classname="auth:handler:validate_prev_passwords 02_01:matched_password" name="auth:handler:validate_prev_passwords 02_01:matched_password" time="0.134">
     </testcase>
     <testcase classname="auth:handler:validate_prev_passwords 02_01:matched_password" name="auth:handler:validate_prev_passwords 02_01:matched_password" time="0.135">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 02_01:matched_password" name="auth:handler:validate_prev_passwords 02_01:matched_password" time="0.14">
+    <testcase classname="auth:handler:validate_prev_passwords 02_01:matched_password" name="auth:handler:validate_prev_passwords 02_01:matched_password" time="0.135">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 02_01:matched_password" name="auth:handler:validate_prev_passwords 02_01:matched_password" time="0.134">
+    <testcase classname="auth:handler:validate_prev_passwords 02_01:matched_password" name="auth:handler:validate_prev_passwords 02_01:matched_password" time="0.136">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 02_02:empty_val" name="auth:handler:validate_prev_passwords 02_02:empty_val" time="0">
+    <testcase classname="auth:handler:validate_prev_passwords 02_02:empty_val" name="auth:handler:validate_prev_passwords 02_02:empty_val" time="0.001">
     </testcase>
     <testcase classname="auth:handler:validate_prev_passwords 02_02:empty_val" name="auth:handler:validate_prev_passwords 02_02:empty_val" time="0">
     </testcase>
@@ -59,39 +135,39 @@
     </testcase>
     <testcase classname="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" name="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" time="0.135">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" name="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" time="0.142">
+    <testcase classname="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" name="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" time="0.135">
     </testcase>
     <testcase classname="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" name="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" time="0.135">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" name="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" time="0.136">
+    <testcase classname="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" name="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" time="0.138">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" name="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" time="0.134">
-    </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 02_04:false type" name="auth:handler:validate_prev_passwords 02_04:false type" time="0">
+    <testcase classname="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" name="auth:handler:validate_prev_passwords 02_03:unmatched_passwords" time="0.135">
     </testcase>
     <testcase classname="auth:handler:validate_prev_passwords 02_04:false type" name="auth:handler:validate_prev_passwords 02_04:false type" time="0">
     </testcase>
     <testcase classname="auth:handler:validate_prev_passwords 02_04:false type" name="auth:handler:validate_prev_passwords 02_04:false type" time="0.001">
     </testcase>
+    <testcase classname="auth:handler:validate_prev_passwords 02_04:false type" name="auth:handler:validate_prev_passwords 02_04:false type" time="0">
+    </testcase>
+    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.539">
+    </testcase>
     <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.54">
     </testcase>
     <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.537">
     </testcase>
-    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.568">
+    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.543">
     </testcase>
-    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.665">
+    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.541">
     </testcase>
-    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.545">
+    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.54">
     </testcase>
-    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.539">
+    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.563">
     </testcase>
-    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.537">
+    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.541">
     </testcase>
-    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.636">
+    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.571">
     </testcase>
-    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.537">
-    </testcase>
-    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.537">
+    <testcase classname="auth:handler:hash_password_bcrypt 03_01:matched_password" name="auth:handler:hash_password_bcrypt 03_01:matched_password" time="0.541">
     </testcase>
     <testcase classname="auth:handler:hash_password_bcrypt 03_02:empty_val" name="auth:handler:hash_password_bcrypt 03_02:empty_val" time="0.001">
     </testcase>
@@ -101,47 +177,47 @@
     </testcase>
     <testcase classname="auth:handler:hash_password_bcrypt 03_03:false_type" name="auth:handler:hash_password_bcrypt 03_03:false_type" time="0">
     </testcase>
-    <testcase classname="auth:handler:hash_password_bcrypt 03_03:false_type" name="auth:handler:hash_password_bcrypt 03_03:false_type" time="0">
-    </testcase>
-    <testcase classname="auth:handler:hash_password_bcrypt 03_03:false_type" name="auth:handler:hash_password_bcrypt 03_03:false_type" time="0">
-    </testcase>
     <testcase classname="auth:handler:hash_password_bcrypt 03_03:false_type" name="auth:handler:hash_password_bcrypt 03_03:false_type" time="0.001">
     </testcase>
     <testcase classname="auth:handler:hash_password_bcrypt 03_03:false_type" name="auth:handler:hash_password_bcrypt 03_03:false_type" time="0">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_01:matched_password" name="auth:handler:validate_prev_passwords 04_01:matched_password" time="0.551">
+    <testcase classname="auth:handler:hash_password_bcrypt 03_03:false_type" name="auth:handler:hash_password_bcrypt 03_03:false_type" time="0">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_01:matched_password" name="auth:handler:validate_prev_passwords 04_01:matched_password" time="0.537">
+    <testcase classname="auth:handler:hash_password_bcrypt 03_03:false_type" name="auth:handler:hash_password_bcrypt 03_03:false_type" time="0">
+    </testcase>
+    <testcase classname="auth:handler:validate_prev_passwords 04_01:matched_password" name="auth:handler:validate_prev_passwords 04_01:matched_password" time="0.572">
+    </testcase>
+    <testcase classname="auth:handler:validate_prev_passwords 04_01:matched_password" name="auth:handler:validate_prev_passwords 04_01:matched_password" time="0.575">
+    </testcase>
+    <testcase classname="auth:handler:validate_prev_passwords 04_01:matched_password" name="auth:handler:validate_prev_passwords 04_01:matched_password" time="0.538">
+    </testcase>
+    <testcase classname="auth:handler:validate_prev_passwords 04_01:matched_password" name="auth:handler:validate_prev_passwords 04_01:matched_password" time="0.55">
+    </testcase>
+    <testcase classname="auth:handler:validate_prev_passwords 04_01:matched_password" name="auth:handler:validate_prev_passwords 04_01:matched_password" time="0.538">
     </testcase>
     <testcase classname="auth:handler:validate_prev_passwords 04_01:matched_password" name="auth:handler:validate_prev_passwords 04_01:matched_password" time="0.54">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_01:matched_password" name="auth:handler:validate_prev_passwords 04_01:matched_password" time="0.537">
+    <testcase classname="auth:handler:validate_prev_passwords 04_02:empty_val" name="auth:handler:validate_prev_passwords 04_02:empty_val" time="0.538">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_01:matched_password" name="auth:handler:validate_prev_passwords 04_01:matched_password" time="0.54">
-    </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_01:matched_password" name="auth:handler:validate_prev_passwords 04_01:matched_password" time="0.537">
-    </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_02:empty_val" name="auth:handler:validate_prev_passwords 04_02:empty_val" time="0.537">
-    </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_02:empty_val" name="auth:handler:validate_prev_passwords 04_02:empty_val" time="0.54">
+    <testcase classname="auth:handler:validate_prev_passwords 04_02:empty_val" name="auth:handler:validate_prev_passwords 04_02:empty_val" time="0.541">
     </testcase>
     <testcase classname="auth:handler:validate_prev_passwords 04_02:empty_val" name="auth:handler:validate_prev_passwords 04_02:empty_val" time="0">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_02:empty_val" name="auth:handler:validate_prev_passwords 04_02:empty_val" time="0.269">
+    <testcase classname="auth:handler:validate_prev_passwords 04_02:empty_val" name="auth:handler:validate_prev_passwords 04_02:empty_val" time="0.272">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_02:empty_val" name="auth:handler:validate_prev_passwords 04_02:empty_val" time="0.001">
-    </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_03:false_type" name="auth:handler:validate_prev_passwords 04_03:false_type" time="0.269">
-    </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_03:false_type" name="auth:handler:validate_prev_passwords 04_03:false_type" time="0.27">
-    </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_03:false_type" name="auth:handler:validate_prev_passwords 04_03:false_type" time="0.268">
+    <testcase classname="auth:handler:validate_prev_passwords 04_02:empty_val" name="auth:handler:validate_prev_passwords 04_02:empty_val" time="0">
     </testcase>
     <testcase classname="auth:handler:validate_prev_passwords 04_03:false_type" name="auth:handler:validate_prev_passwords 04_03:false_type" time="0.269">
     </testcase>
     <testcase classname="auth:handler:validate_prev_passwords 04_03:false_type" name="auth:handler:validate_prev_passwords 04_03:false_type" time="0.27">
     </testcase>
-    <testcase classname="auth:handler:validate_prev_passwords 04_03:false_type" name="auth:handler:validate_prev_passwords 04_03:false_type" time="0.272">
+    <testcase classname="auth:handler:validate_prev_passwords 04_03:false_type" name="auth:handler:validate_prev_passwords 04_03:false_type" time="0.269">
+    </testcase>
+    <testcase classname="auth:handler:validate_prev_passwords 04_03:false_type" name="auth:handler:validate_prev_passwords 04_03:false_type" time="0.269">
+    </testcase>
+    <testcase classname="auth:handler:validate_prev_passwords 04_03:false_type" name="auth:handler:validate_prev_passwords 04_03:false_type" time="0.271">
+    </testcase>
+    <testcase classname="auth:handler:validate_prev_passwords 04_03:false_type" name="auth:handler:validate_prev_passwords 04_03:false_type" time="0.269">
     </testcase>
     <testcase classname="auth:handler:sign_jwt_token 05_01:valid_id" name="auth:handler:sign_jwt_token 05_01:valid_id" time="0.003">
     </testcase>
@@ -151,15 +227,15 @@
     </testcase>
     <testcase classname="auth:handler:sign_jwt_token 05_01:valid_id" name="auth:handler:sign_jwt_token 05_01:valid_id" time="0">
     </testcase>
-    <testcase classname="auth:handler:sign_jwt_token 05_01:valid_id" name="auth:handler:sign_jwt_token 05_01:valid_id" time="0.001">
+    <testcase classname="auth:handler:sign_jwt_token 05_01:valid_id" name="auth:handler:sign_jwt_token 05_01:valid_id" time="0.002">
+    </testcase>
+    <testcase classname="auth:handler:sign_jwt_token 05_02:invalid_id" name="auth:handler:sign_jwt_token 05_02:invalid_id" time="0">
     </testcase>
     <testcase classname="auth:handler:sign_jwt_token 05_02:invalid_id" name="auth:handler:sign_jwt_token 05_02:invalid_id" time="0">
     </testcase>
     <testcase classname="auth:handler:sign_jwt_token 05_02:invalid_id" name="auth:handler:sign_jwt_token 05_02:invalid_id" time="0">
     </testcase>
     <testcase classname="auth:handler:sign_jwt_token 05_02:invalid_id" name="auth:handler:sign_jwt_token 05_02:invalid_id" time="0.001">
-    </testcase>
-    <testcase classname="auth:handler:sign_jwt_token 05_02:invalid_id" name="auth:handler:sign_jwt_token 05_02:invalid_id" time="0">
     </testcase>
     <testcase classname="auth:handler:sign_jwt_token 05_03:invalid_id" name="auth:handler:sign_jwt_token 05_03:invalid_id" time="0">
     </testcase>
@@ -171,7 +247,7 @@
     </testcase>
     <testcase classname="auth:handler:sign_jwt_token 05_03:invalid_id" name="auth:handler:sign_jwt_token 05_03:invalid_id" time="0">
     </testcase>
-    <testcase classname="auth:handler:sign_jwt_token 05_03:invalid_id" name="auth:handler:sign_jwt_token 05_03:invalid_id" time="0">
+    <testcase classname="auth:handler:sign_jwt_token 05_03:invalid_id" name="auth:handler:sign_jwt_token 05_03:invalid_id" time="0.001">
     </testcase>
     <testcase classname="auth:handler:sign_jwt_token 05_03:invalid_id" name="auth:handler:sign_jwt_token 05_03:invalid_id" time="0">
     </testcase>
@@ -179,15 +255,15 @@
     </testcase>
     <testcase classname="auth:handler:set_cookie_token 06_01:valid_token" name="auth:handler:set_cookie_token 06_01:valid_token" time="0.002">
     </testcase>
-    <testcase classname="auth:handler:set_cookie_token 06_02:empty_val" name="auth:handler:set_cookie_token 06_02:empty_val" time="0.001">
+    <testcase classname="auth:handler:set_cookie_token 06_02:empty_val" name="auth:handler:set_cookie_token 06_02:empty_val" time="0.003">
     </testcase>
-    <testcase classname="auth:handler:set_cookie_token 06_02:empty_val" name="auth:handler:set_cookie_token 06_02:empty_val" time="0.001">
-    </testcase>
-    <testcase classname="auth:handler:set_cookie_token 06_03:false type" name="auth:handler:set_cookie_token 06_03:false type" time="0">
-    </testcase>
-    <testcase classname="auth:handler:set_cookie_token 06_03:false type" name="auth:handler:set_cookie_token 06_03:false type" time="0">
+    <testcase classname="auth:handler:set_cookie_token 06_02:empty_val" name="auth:handler:set_cookie_token 06_02:empty_val" time="0">
     </testcase>
     <testcase classname="auth:handler:set_cookie_token 06_03:false type" name="auth:handler:set_cookie_token 06_03:false type" time="0.001">
+    </testcase>
+    <testcase classname="auth:handler:set_cookie_token 06_03:false type" name="auth:handler:set_cookie_token 06_03:false type" time="0.001">
+    </testcase>
+    <testcase classname="auth:handler:set_cookie_token 06_03:false type" name="auth:handler:set_cookie_token 06_03:false type" time="0">
     </testcase>
     <testcase classname="auth:handler:set_cookie_token 06_03:false type" name="auth:handler:set_cookie_token 06_03:false type" time="0">
     </testcase>
@@ -201,13 +277,17 @@
     </testcase>
     <testcase classname="auth:handler:verify_token_jwt (08_01) valid_case" name="auth:handler:verify_token_jwt (08_01) valid_case" time="0.001">
     </testcase>
-    <testcase classname="auth:handler:verify_token_jwt (08_01) valid_case" name="auth:handler:verify_token_jwt (08_01) valid_case" time="0">
+    <testcase classname="auth:handler:verify_token_jwt (08_01) valid_case" name="auth:handler:verify_token_jwt (08_01) valid_case" time="0.001">
     </testcase>
     <testcase classname="auth:handler:verify_token_jwt (08_01) valid_case" name="auth:handler:verify_token_jwt (08_01) valid_case" time="0">
+    </testcase>
+    <testcase classname="auth:handler:verify_token_jwt (08_02) empty_vals" name="auth:handler:verify_token_jwt (08_02) empty_vals" time="0">
     </testcase>
     <testcase classname="auth:handler:verify_token_jwt (08_02) empty_vals" name="auth:handler:verify_token_jwt (08_02) empty_vals" time="0.001">
     </testcase>
-    <testcase classname="auth:handler:verify_token_jwt (08_02) empty_vals" name="auth:handler:verify_token_jwt (08_02) empty_vals" time="0">
+    <testcase classname="auth:handler:verify_token_jwt (08_03) unmatched_id" name="auth:handler:verify_token_jwt (08_03) unmatched_id" time="0">
+    </testcase>
+    <testcase classname="auth:handler:verify_token_jwt (08_03) unmatched_id" name="auth:handler:verify_token_jwt (08_03) unmatched_id" time="0">
     </testcase>
     <testcase classname="auth:handler:verify_token_jwt (08_03) unmatched_id" name="auth:handler:verify_token_jwt (08_03) unmatched_id" time="0">
     </testcase>
@@ -215,19 +295,15 @@
     </testcase>
     <testcase classname="auth:handler:verify_token_jwt (08_03) unmatched_id" name="auth:handler:verify_token_jwt (08_03) unmatched_id" time="0">
     </testcase>
-    <testcase classname="auth:handler:verify_token_jwt (08_03) unmatched_id" name="auth:handler:verify_token_jwt (08_03) unmatched_id" time="0">
-    </testcase>
-    <testcase classname="auth:handler:verify_token_jwt (08_03) unmatched_id" name="auth:handler:verify_token_jwt (08_03) unmatched_id" time="0">
-    </testcase>
-    <testcase classname="auth:handler:verify_token_jwt (08_04) unmatched_id" name="auth:handler:verify_token_jwt (08_04) unmatched_id" time="0.001">
-    </testcase>
-    <testcase classname="auth:handler:verify_token_jwt (08_04) unmatched_id" name="auth:handler:verify_token_jwt (08_04) unmatched_id" time="0">
-    </testcase>
     <testcase classname="auth:handler:verify_token_jwt (08_04) unmatched_id" name="auth:handler:verify_token_jwt (08_04) unmatched_id" time="0">
     </testcase>
     <testcase classname="auth:handler:verify_token_jwt (08_04) unmatched_id" name="auth:handler:verify_token_jwt (08_04) unmatched_id" time="0">
     </testcase>
     <testcase classname="auth:handler:verify_token_jwt (08_04) unmatched_id" name="auth:handler:verify_token_jwt (08_04) unmatched_id" time="0.001">
+    </testcase>
+    <testcase classname="auth:handler:verify_token_jwt (08_04) unmatched_id" name="auth:handler:verify_token_jwt (08_04) unmatched_id" time="0">
+    </testcase>
+    <testcase classname="auth:handler:verify_token_jwt (08_04) unmatched_id" name="auth:handler:verify_token_jwt (08_04) unmatched_id" time="0">
     </testcase>
     <testcase classname="auth:handler:verify_token_jwt (08_04) unmatched_id" name="auth:handler:verify_token_jwt (08_04) unmatched_id" time="0">
     </testcase>
@@ -237,15 +313,17 @@
     </testcase>
     <testcase classname="auth:handler:access_check_user_exist (09_02) empty_negatives" name="auth:handler:access_check_user_exist (09_02) empty_negatives" time="0">
     </testcase>
+    <testcase classname="auth:handler:access_check_user_exist (09_03) false_type" name="auth:handler:access_check_user_exist (09_03) false_type" time="0">
+    </testcase>
+    <testcase classname="auth:handler:access_check_user_exist (09_03) false_type" name="auth:handler:access_check_user_exist (09_03) false_type" time="0">
+    </testcase>
+    <testcase classname="auth:handler:access_check_user_exist (09_03) false_type" name="auth:handler:access_check_user_exist (09_03) false_type" time="0">
+    </testcase>
     <testcase classname="auth:handler:access_check_user_exist (09_03) false_type" name="auth:handler:access_check_user_exist (09_03) false_type" time="0.001">
     </testcase>
     <testcase classname="auth:handler:access_check_user_exist (09_03) false_type" name="auth:handler:access_check_user_exist (09_03) false_type" time="0">
     </testcase>
-    <testcase classname="auth:handler:access_check_user_exist (09_03) false_type" name="auth:handler:access_check_user_exist (09_03) false_type" time="0">
-    </testcase>
-    <testcase classname="auth:handler:access_check_user_exist (09_03) false_type" name="auth:handler:access_check_user_exist (09_03) false_type" time="0">
-    </testcase>
-    <testcase classname="auth:handler:access_check_user_exist (09_03) false_type" name="auth:handler:access_check_user_exist (09_03) false_type" time="0">
+    <testcase classname="auth:handler:access_check_user_exist (09_04) unmatched_id" name="auth:handler:access_check_user_exist (09_04) unmatched_id" time="0">
     </testcase>
     <testcase classname="auth:handler:access_check_user_exist (09_04) unmatched_id" name="auth:handler:access_check_user_exist (09_04) unmatched_id" time="0">
     </testcase>
@@ -253,25 +331,23 @@
     </testcase>
     <testcase classname="auth:handler:access_check_user_exist (09_04) unmatched_id" name="auth:handler:access_check_user_exist (09_04) unmatched_id" time="0.001">
     </testcase>
-    <testcase classname="auth:handler:access_check_user_exist (09_04) unmatched_id" name="auth:handler:access_check_user_exist (09_04) unmatched_id" time="0">
-    </testcase>
     <testcase classname="auth:handler:access_check_password_changed (10_01) valid_case" name="auth:handler:access_check_password_changed (10_01) valid_case" time="0">
     </testcase>
-    <testcase classname="auth:handler:access_check_password_changed (10_01) valid_case" name="auth:handler:access_check_password_changed (10_01) valid_case" time="0.003">
+    <testcase classname="auth:handler:access_check_password_changed (10_01) valid_case" name="auth:handler:access_check_password_changed (10_01) valid_case" time="0">
     </testcase>
     <testcase classname="auth:handler:access_check_password_changed (10_01) valid_case" name="auth:handler:access_check_password_changed (10_01) valid_case" time="0.001">
     </testcase>
     <testcase classname="auth:handler:access_check_password_changed (10_01) valid_case" name="auth:handler:access_check_password_changed (10_01) valid_case" time="0">
     </testcase>
-    <testcase classname="auth:handler:access_check_password_changed (10_01) valid_case" name="auth:handler:access_check_password_changed (10_01) valid_case" time="0">
+    <testcase classname="auth:handler:access_check_password_changed (10_01) valid_case" name="auth:handler:access_check_password_changed (10_01) valid_case" time="0.001">
+    </testcase>
+    <testcase classname="auth:handler:access_check_password_changed (10_02) unmatched_vals" name="auth:handler:access_check_password_changed (10_02) unmatched_vals" time="0">
+    </testcase>
+    <testcase classname="auth:handler:access_check_password_changed (10_02) unmatched_vals" name="auth:handler:access_check_password_changed (10_02) unmatched_vals" time="0">
     </testcase>
     <testcase classname="auth:handler:access_check_password_changed (10_02) unmatched_vals" name="auth:handler:access_check_password_changed (10_02) unmatched_vals" time="0.001">
     </testcase>
-    <testcase classname="auth:handler:access_check_password_changed (10_02) unmatched_vals" name="auth:handler:access_check_password_changed (10_02) unmatched_vals" time="0">
-    </testcase>
-    <testcase classname="auth:handler:access_check_password_changed (10_02) unmatched_vals" name="auth:handler:access_check_password_changed (10_02) unmatched_vals" time="0">
-    </testcase>
-    <testcase classname="auth:handler:generate_password_reset_token (11_01) valid_case" name="auth:handler:generate_password_reset_token (11_01) valid_case" time="0.001">
+    <testcase classname="auth:handler:generate_password_reset_token (11_01) valid_case" name="auth:handler:generate_password_reset_token (11_01) valid_case" time="0">
     </testcase>
   </testsuite>
 </testsuites>

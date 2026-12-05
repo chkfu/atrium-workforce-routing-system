@@ -42,7 +42,7 @@ router
   )
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
     cdd_test_controller.remove_record_batch()
   );
 
@@ -50,7 +50,7 @@ router
   .route('/column-list/:col_key/:col_val')
   .get(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, true),
     cdd_test_controller.get_record_column_list()
   );
 
@@ -66,7 +66,7 @@ router
   .route('/empty')
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
     cdd_test_controller.empty_record_all()
   );
 

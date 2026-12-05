@@ -62,7 +62,7 @@ if (is_production) {
       client.release();
       logger.app_logger.info('[DATABASE] success: connected to postgres.');
     })
-    .catch((err: any) => {
+    .catch((err: Error) => {
       const err_msg: string = `[POSTGRES] error: ${err.message}`;
       logger.critical_logger.error(err_msg);
       throw new AppError(500, err_msg);
@@ -75,7 +75,7 @@ if (is_production) {
       logger.app_logger.info('[DATABASE] success: connected to redis.');
       init_rate_limiter();
     })
-    .catch((err: any) => {
+    .catch((err: Error) => {
       const err_msg: string = `[REDIS] error: failed to conenct to redis dataabse.\n${err.message}`;
       logger.critical_logger.error(err_msg);
       throw new AppError(500, err_msg);
@@ -100,6 +100,6 @@ if (is_production) {
 //  AFTER RUNNING: handle unhandle rejections
 //  learnt: soft downtime, as the server is supposed to be running
 //          ensure all tcp handshakes completed before the forceful exit
-process.on('unhandledRejection', (reason, promise) => {
+process.on('unhandledRejection', (reason) => {
   downtime(app_server, 'unhandledRejection', reason);
 });

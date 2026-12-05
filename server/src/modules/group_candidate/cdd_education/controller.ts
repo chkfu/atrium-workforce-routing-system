@@ -29,7 +29,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
 
   //  learnt: middleware to restrict record deletion by permission rank, or self-access to their own record
   public restrict_batch_to_owner = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, _res: Response, next: NextFunction) => {
       //  remarks: declaration
       const err_msg = '[CddEduController] error: the action has not been permitted.';
       //  remarks: drop all request which user is not found
@@ -46,7 +46,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
       const id_arr: string[] = req.body._ids.map((id: string | string[]) =>
         typeof id === 'string' ? id : id[0]
       );
-      const records: any[] = await Promise.all(
+      const records: (TCddEduBase & TSchemaBase)[] = await Promise.all(
         id_arr.map((id) => this.service.get_record_by_id(id))
       );
       //  remarks: grant access by matching every record's candidate_id with the requester
@@ -59,7 +59,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
 
   //  learnt: middleware to block administrative fields (is_verified, is_active) from self-service create/update
   public restrict_fields_to_editable = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, _res: Response, next: NextFunction) => {
       //  remarks: declaration
       const err_msg = '[CddEduController] error: the action has not been permitted.';
       if (!req.user) throw new AuthError(403, err_msg);
@@ -71,13 +71,26 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
         throw new AuthError(403, err_msg);
       }
       //  remarks: locate the record(s) payload, covering both POST (records array keyed by table) and PATCH (_ids + flat fields) body shapes
-      const record_arr: any[] = Array.isArray(req.body[this.table])
+      const record_arr: Record<string, unknown>[] = Array.isArray(req.body[this.table])
         ? req.body[this.table]
         : [req.body];
       const has_restricted_field = record_arr.some((record) =>
         Object.keys(record).some((key) => RESTRICTED_FIELDS.includes(key))
       );
       if (has_restricted_field) throw new AuthError(403, err_msg);
+      const is_create = req.method === 'POST';
+      if (
+        req.user.candidate_id == null ||
+        (is_create && (!Array.isArray(req.body[this.table]) || req.body[this.table].length < 1))
+      ) {
+        throw new AuthError(403, err_msg);
+      }
+      const owns_all = record_arr.every(
+        (record) =>
+          (!is_create && record.candidate_id == null) ||
+          String(record.candidate_id) === String(req.user!.candidate_id)
+      );
+      if (!owns_all) throw new AuthError(403, err_msg);
       return next();
     });
 
@@ -86,8 +99,8 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
   //  POST /api/v1/{table_name}
   //  INPUT: array of record objects
   public create_record_batch = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
-      const obj_arr: any = req.body[this.table];
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
+      const obj_arr: unknown = req.body[this.table];
       const records = await this.service.create_record_batch(obj_arr);
       res.status(201).json({
         status: 'success',
@@ -103,7 +116,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
   //  PATCH  /api/v1/{table_name}
   //  INPUT: array of id strings, single input for each column update (enable null)
   public update_record_details_batch = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       const records = await this.service.update_record_details_batch(req.body);
       res.status(200).json({
         status: 'success',
@@ -117,7 +130,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
   //  PATCH /api/v1/{table_name}/activation
   //  INPUT: array of records ids, is_active as boolean
   public update_record_active_batch = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       // remarks: update is_active as true
       const records = await this.service.update_record_active_batch(req.body);
       res.status(200).json({
@@ -134,13 +147,13 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
   //  DELETE  /api/v1/{table_name}
   //  INPUT: array of record ids
   public remove_record_batch = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       //  declarations
       const id_arr: string[] = req.body._ids.map((id: string | string[]) =>
         typeof id === 'string' ? id : id[0]
       );
       //  delete records and get returned data
-      const records = await this.service.remove_record_batch(id_arr);
+      await this.service.remove_record_batch(id_arr);
       return res.status(204).send();
     });
 
@@ -148,7 +161,7 @@ class CddEduController extends BaseController<TCddEduBase & TSchemaBase> {
   //  INPUT: null
   //  remarks: return to empty table [for system admin only]
   public empty_record_all = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (_req: Request, res: Response, _next: NextFunction) => {
       await this.service.empty_record_all();
       return res.status(204).send();
     });

@@ -48,12 +48,10 @@ router
     user_controller.remove_record_batch()
   );
 
-router
-  .route('/self')
-  .patch(
-    auth_controller.access_control_token(),
-    user_controller.update_record_details_self() //  remarks: user's self-access entry point
-  );
+router.route('/self').patch(
+  auth_controller.access_control_token(),
+  user_controller.update_record_details_self() //  remarks: user's self-access entry point
+);
 
 router
   .route('/activation')

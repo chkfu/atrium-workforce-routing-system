@@ -280,10 +280,10 @@ describe('auth:handler:sign_jwt_token', () => {
 
 describe('auth:handler:set_cookie_token', () => {
   //  remarks: (06_01) accept case, proper input
-  it('06_01:valid_token', () => {
+  it('06_01:valid_token', async () => {
     //  learnt: create fake response with { cookie: fake fn()} format
     const res = { cookie: jest.fn() } as unknown as Response;
-    const token = sign_jwt_token(1) as unknown as string;
+    const token = await sign_jwt_token(1);
     set_cookie_token(res, token);
     expect(res.cookie).toHaveBeenCalledWith(
       'jwt',

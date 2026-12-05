@@ -23,7 +23,7 @@ import { RedisStore } from 'rate-limit-redis';
 import redis from '../database/redis';
 import AppError from '../../util/errors/AppError';
 import loggers from '../loggers';
-import { STRESS_STATUS } from '../../util/config/stress_test';
+import { LOAD_STATUS } from '../../util/config/load_test';
 
 //  remarks: limiter to manage pending stage
 let limiter: RateLimitRequestHandler | null = null;
@@ -53,6 +53,6 @@ export const init_rate_limiter = () => {
     }),
     standardHeaders: true,
     legacyHeaders: false,
-    skip: () => STRESS_STATUS,
+    skip: () => LOAD_STATUS,
   });
 };

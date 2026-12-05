@@ -1,6 +1,8 @@
 node_modules
 dist
+dist/
 build
+build/
 coverage
 .git
 .vscode
@@ -8,3 +10,5 @@ coverage
 *.lock
 logs/*
 .log
+coverage/
+reports/

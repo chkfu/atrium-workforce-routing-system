@@ -2,7 +2,7 @@ import { RedisClientType } from 'redis';
 import redis from '../database/redis';
 import ValueError from '../../util/errors/ValueError';
 import AppError from '../../util/errors/AppError';
-import { CACHE_STATUS } from '../../util/config/stress_test';
+import { CACHE_STATUS } from '../../util/config/load_test';
 
 //  Cache service class
 

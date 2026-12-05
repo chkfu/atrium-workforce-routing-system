@@ -198,41 +198,41 @@ describe('auth:handler:validate_prev_passwords', () => {
       validate_prev_passwords(pw_1 as string, stored as unknown as string)
     ).resolves.toBeUndefined();
   });
-});
 
-//  remarks: (04_02) null type case, either or both password is/are empty.
-it.each([
-  { pw_1: ' ', pw_2: 'stored_password' }, // remarks: only pairing in here, supposedly banned when creation
-  { pw_1: 'stored_password', pw_2: ' ' },
-  { pw_1: 'stored_password', pw_2: null },
-  { pw_1: null, pw_2: 'stored_password' },
-  { pw_1: null, pw_2: null },
-])('04_01:matched_password', async ({ pw_1, pw_2 }) => {
-  const hashed =
-    typeof pw_2 === 'string'
-      ? await bcrypt.hash(pw_2 as unknown as string, Number(process.env.PASSWORD_SALT_ROUND))
-      : pw_2;
-  await expect(
-    validate_prev_passwords(pw_1 as unknown as string, hashed as unknown as string)
-  ).rejects.toThrow();
-});
+  //  remarks: (04_02) null type case, either or both password is/are empty.
+  it.each([
+    { pw_1: ' ', pw_2: 'stored_password' }, // remarks: only pairing in here, supposedly banned when creation
+    { pw_1: 'stored_password', pw_2: ' ' },
+    { pw_1: 'stored_password', pw_2: null },
+    { pw_1: null, pw_2: 'stored_password' },
+    { pw_1: null, pw_2: null },
+  ])('04_02:empty_val', async ({ pw_1, pw_2 }) => {
+    const hashed =
+      typeof pw_2 === 'string'
+        ? await bcrypt.hash(pw_2 as unknown as string, Number(process.env.PASSWORD_SALT_ROUND))
+        : pw_2;
+    await expect(
+      validate_prev_passwords(pw_1 as unknown as string, hashed as unknown as string)
+    ).rejects.toThrow();
+  });
 
-//  remarks: (04_03) false type, supposedly unable to process false types by type checks
-it.each([
-  { pw_1: 123, pw_2: 'stored_password' },
-  { pw_1: new Date(), pw_2: 'stored_password' },
-  { pw_1: true, pw_2: 'stored_password' },
-  { pw_1: false, pw_2: 'stored_password' },
-  { pw_1: ['1', '2', '3'], pw_2: 'stored_password' },
-  { pw_1: { key_1: 'val_1', key_2: 'val_2', pw_2: 'stored_password' } },
-])('04_03:false_type', async ({ pw_1, pw_2 }) => {
-  const hashed =
-    typeof pw_2 === 'string'
-      ? await bcrypt.hash(pw_2 as unknown as string, Number(process.env.PASSWORD_SALT_ROUND))
-      : pw_2;
-  await expect(
-    validate_prev_passwords(pw_1 as unknown as string, hashed as unknown as string)
-  ).rejects.toThrow();
+  //  remarks: (04_03) false type, supposedly unable to process false types by type checks
+  it.each([
+    { pw_1: 123, pw_2: 'stored_password' },
+    { pw_1: new Date(), pw_2: 'stored_password' },
+    { pw_1: true, pw_2: 'stored_password' },
+    { pw_1: false, pw_2: 'stored_password' },
+    { pw_1: ['1', '2', '3'], pw_2: 'stored_password' },
+    { pw_1: { key_1: 'val_1', key_2: 'val_2' }, pw_2: 'stored_password' },
+  ])('04_03:false_type', async ({ pw_1, pw_2 }) => {
+    const hashed =
+      typeof pw_2 === 'string'
+        ? await bcrypt.hash(pw_2 as unknown as string, Number(process.env.PASSWORD_SALT_ROUND))
+        : pw_2;
+    await expect(
+      validate_prev_passwords(pw_1 as unknown as string, hashed as unknown as string)
+    ).rejects.toThrow();
+  });
 });
 
 //  Target: (05) sign_jwt_token

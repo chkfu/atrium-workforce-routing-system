@@ -68,7 +68,10 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
       ];
       const work_grade = user_data.work_grade as string | undefined;
       if (!work_grade || !staff_grades.includes(work_grade)) {
-        throw new ValueError(400, '[AuthService] error: invalid work_grade for staff user registration.');
+        throw new ValueError(
+          400,
+          '[AuthService] error: invalid work_grade for staff user registration.'
+        );
       }
       const requester_rank = requester?.user_role ? ROLE_RANK[requester.user_role] : undefined;
       if (

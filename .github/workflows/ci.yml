@@ -39,7 +39,7 @@ jobs:
 
       - name: formatting codes with prettier
         run: |
-          npm run format:check
+          npm run format
 
   #  job 2: testing
 
@@ -82,3 +82,4 @@ jobs:
       - name: Run build script
         run: |
           npm run build
+

@@ -216,8 +216,8 @@ export type THireCriteriaBase = {
   dept_id: number;
   min_score_foundation: number;
   min_score_preference: number;
-  pref_criteria: Record<string, any>;
-  blacklist: Record<string, any>;
+  pref_criteria: Record<string, unknown>;
+  blacklist: Record<string, unknown>;
   is_active: boolean;
 };
 

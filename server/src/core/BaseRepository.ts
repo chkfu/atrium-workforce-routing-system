@@ -53,9 +53,12 @@ abstract class BaseRepository<T> {
   //  INPUT: stringified for sort column, boolean for sort order
   public async get_record_batch(
     page_opts: Record<string, number> = { page_current: 1, page_limit: 20 },
-    sort_opts: Record<string, any> = { sort_target: null, sort_order: true },
-    filter_opts: Record<string, any> = {},
-    filter_criteria: Record<string, Record<string, any>> = {}
+    sort_opts: { sort_target: string | null; sort_order: boolean } = {
+      sort_target: null,
+      sort_order: true,
+    },
+    filter_opts: Record<string, string | number | boolean | null> = {},
+    filter_criteria: Record<string, Record<string, string | string[]>> = {}
   ) {
     //  error handling
     //  learnt: required to convert into recognise type for column name string
@@ -99,7 +102,7 @@ abstract class BaseRepository<T> {
 
         //  1. similarity check
         if (criteria.type === 'like') {
-          const condition: string[] = criteria.column.map((col: string) => {
+          const condition: string[] = (criteria.column as string[]).map((col: string) => {
             parameters.push(`%${val}%`);
             return `"${col}" ILIKE $${parameter_count++}`;
           });
@@ -238,7 +241,7 @@ abstract class BaseRepository<T> {
     //  building query string
     const columns = key_arr.map((key: string) => `"${key}"`).join(', ');
     const placeholders = key_arr.map((_, index: number) => `$${index + 1}`).join(', ');
-    const values = key_arr.map((key: string) => (data as Record<string, any>)[key]);
+    const values = key_arr.map((key: string) => (data as Record<string, unknown>)[key]);
     //  querying
     const query = `
     INSERT INTO "${this.table}"
@@ -254,11 +257,11 @@ abstract class BaseRepository<T> {
 
   //  remarks: UPDATE details for single or multiple records
   //  INPUT: array of numeric ids, and updated details with corresponding types
-  update_record_details_batch = async (id_arr: string[], data: any) => {
+  update_record_details_batch = async (id_arr: string[], data: Record<string, unknown>) => {
     //  validation
     //  building query string
     const key_arr: string[] = Object.keys(data);
-    const val_arr: any[] = Object.values(data);
+    const val_arr: unknown[] = Object.values(data);
     const id_placeholder: string = id_arr
       .map((_, index: number) => `$${key_arr.length + 1 + index}`)
       .join(', ');

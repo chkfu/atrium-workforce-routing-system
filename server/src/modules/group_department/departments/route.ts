@@ -34,7 +34,7 @@ function restrict_department_fields(req: Request, res: Response, next: NextFunct
   }
   //  learnt: through delete column to hide unnecessary columns
   const send_json = res.json;
-  res.json = function (body: any) {
+  res.json = function (body: { data?: { result?: Partial<TDepartmentBase>[] } }) {
     if (body.data && body.data.result) {
       for (let i = 0; i < body.data.result.length; i++) {
         delete body.data.result[i].dept_capacity;
@@ -51,37 +51,39 @@ router
   .route('/')
   .get(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.candidate, false),
+    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
     restrict_department_fields,
     dept_controller.get_record_batch()
   )
   .post(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
     dept_controller.create_record_batch()
   )
   .patch(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
     dept_controller.update_record_details_batch()
   )
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
     dept_controller.remove_record_batch()
   );
 
-router.route('/activation').patch(
-  auth_controller.access_control_token(),
-  // auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
-  dept_controller.update_record_active_batch()
-);
+router
+  .route('/activation')
+  .patch(
+    auth_controller.access_control_token(),
+    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    dept_controller.update_record_active_batch()
+  );
 
 router
   .route('/empty')
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
     dept_controller.empty_record_all()
   );
 
@@ -89,7 +91,7 @@ router
   .route('/:id')
   .get(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
     dept_controller.get_record_by_id()
   );
 

@@ -27,7 +27,7 @@ const redis: RedisClientType = createClient({
 });
 
 //  Chain methods
-redis.on('error', (err: any) => {
+redis.on('error', (err: Error) => {
   const err_msg: string = `[REDIS] errors: cache server connection failed.\n${err}`;
   logger.app_logger.warn(err_msg);
 });

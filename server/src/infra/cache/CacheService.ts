@@ -62,7 +62,11 @@ class CacheService {
   }
 
   //  remarks: manage the whole lock workflow
-  public async handle_lock(tb_name: string, id: string, target_task: () => Promise<any>) {
+  public async handle_lock<TResult>(
+    tb_name: string,
+    id: string,
+    target_task: () => Promise<TResult>
+  ): Promise<TResult> {
     const cached_key: string = this.create_key(tb_name, id);
     const lock_key: string = `lock:${this.validate_key(cached_key)}`;
     //  check lock status
@@ -94,7 +98,7 @@ class CacheService {
   }
 
   //  POSR Method
-  public async set_cache(cached_key: string, cached_val: any, ttl: number = this.query_ttl) {
+  public async set_cache(cached_key: string, cached_val: unknown, ttl: number = this.query_ttl) {
     if (!this._enable) return null;
     //  error handling
     if (cached_key === undefined || cached_val === undefined || cached_val == null) {

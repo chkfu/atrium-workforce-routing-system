@@ -1,11 +1,8 @@
-import { Request } from 'express';
 import BaseService from '../../../core/BaseService';
 import CandidateRepository from './repository';
 import { TCandidateBase, TSchemaBase } from '../../../util/types/schema_types';
 import { filter_criteria } from '../../../util/yup/validate_criteria';
 import { ValueError } from '../../../util/errors/ValueError';
-import AppError from '../../../util/errors/AppError';
-import loggers from '../../../infra/loggers';
 import {
   format_boolean,
   format_date,
@@ -14,7 +11,6 @@ import {
   format_text,
 } from '../../../util/types/type_formatter';
 import { enum_gender_obj, enum_prob_status_obj } from '../../../util/enums';
-import { handle_async } from '../../../infra/middlewares/handle_async';
 
 //  Service class
 
@@ -42,8 +38,11 @@ class CandidateService extends BaseService<TCandidateBase & TSchemaBase> {
   //  remarks: redis action - update value, if items not found
   public async get_record_batch(
     page_opts: Record<string, number> = { page_current: 1, page_limit: 20 },
-    sort_opts: Record<string, any> = { sort_target: null, sort_order: true },
-    filter_opts: Record<string, any> = {}
+    sort_opts: { sort_target: string | null; sort_order: boolean } = {
+      sort_target: null,
+      sort_order: true,
+    },
+    filter_opts: Record<string, Record<string, unknown>> = {}
   ) {
     //  remarks: handling data types
     //  1. pagination-related
@@ -61,7 +60,7 @@ class CandidateService extends BaseService<TCandidateBase & TSchemaBase> {
       const column_option = String(sort_opts.sort_target).trim();
       sort_target = (this.columns as string[]).includes(column_option) ? column_option : null;
     }
-    const sort_order = Boolean(sort_opts.sort_order) ?? true;
+    const sort_order: boolean = sort_opts.sort_order ? true : false;
     const formatted_sort_opts = {
       sort_target: sort_target,
       sort_order: sort_order,
@@ -69,7 +68,7 @@ class CandidateService extends BaseService<TCandidateBase & TSchemaBase> {
 
     //  3. filtering-related
     const filter_params = filter_opts.filter_params || {};
-    const formatted_filter_opts: Record<string, any> = {
+    const formatted_filter_opts: Record<string, string | number | boolean | null> = {
       name: format_text(filter_params.filter_name),
       email: format_email(filter_params.filter_email),
       gender: format_enum(filter_params.filter_gender, enum_gender_obj),

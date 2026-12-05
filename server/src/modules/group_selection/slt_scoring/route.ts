@@ -23,7 +23,13 @@ const auth_controller = new AuthController(
 
 //  Build routes
 
-router.route('/:weight_id').get(slt_score_controller.get_candidate_score_desc());
+router
+  .route('/:weight_id')
+  .get(
+    auth_controller.access_control_token(),
+    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    slt_score_controller.get_candidate_score_desc()
+  );
 
 //  Testort
 

@@ -87,7 +87,7 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
   //  remarks: supporting update record self (candidates), prevent unexpected input has been injected
   public async update_record_with_candidate(
     user: TUserBase & TSchemaBase,
-    req_body: Record<string, any>
+    req_body: Record<string, unknown>
   ) {
     if (!user.candidate_id) {
       const err_msg = `[UserService] error: candidate_id not found for this user.`;
@@ -106,7 +106,7 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
   //  remarks: supporting update record self (staff), prevent unexpected input has been injected
   public async update_record_with_staff(
     user: TUserBase & TSchemaBase,
-    req_body: Record<string, any>
+    req_body: Record<string, unknown>
   ) {
     if (!user.staff_id) {
       const err_msg = `[UserService] error: staff_id not found for this user.`;

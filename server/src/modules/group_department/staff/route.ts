@@ -27,7 +27,7 @@ router
   .route('/')
   .get(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, true),
+    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
     staff_controller.get_record_batch()
   )
   .post(
@@ -37,12 +37,12 @@ router
   )
   .patch(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, true),
+    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
     staff_controller.update_record_details_batch()
   )
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
     staff_controller.remove_record_batch()
   );
 
@@ -58,7 +58,7 @@ router
   .route('/empty')
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_2_manager, false),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
     staff_controller.empty_record_all()
   );
 

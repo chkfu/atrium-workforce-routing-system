@@ -21,7 +21,7 @@ class CddEduService extends BaseService<TCddEduBase & TSchemaBase, CddEduReposit
     return await this.cache_service.handle_lock(this.table, candidate_id, async () => {
       //  cache calling details
       const cached_key: string = this.cache_service.create_key(this.table, candidate_id);
-      const cached_val: any = await this.cache_service.get_cache(cached_key);
+      const cached_val: unknown = await this.cache_service.get_cache(cached_key);
       if (cached_val) {
         return cached_val;
       }

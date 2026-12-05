@@ -27,7 +27,7 @@ class CandidateController extends BaseController<TCandidateBase & TSchemaBase> {
 
   //  learnt: middleware to restrict candidate detail updates to their own record, and to non-administrative fields
   public restrict_details_to_owner = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, _res: Response, next: NextFunction) => {
       //  remarks: declaration
       const err_msg = '[CandidateController] error: the action has not been permitted.';
       //  remarks: drop all request which user is not found
@@ -44,7 +44,7 @@ class CandidateController extends BaseController<TCandidateBase & TSchemaBase> {
       const id_arr: string[] = req.body._ids.map((id: string | string[]) =>
         typeof id === 'string' ? id : id[0]
       );
-      const records: any[] = await Promise.all(
+      const records: (TCandidateBase & TSchemaBase)[] = await Promise.all(
         id_arr.map((id) => this.service.get_record_by_id(id))
       );
       //  remarks: grant access only when every requested record belongs to the requester

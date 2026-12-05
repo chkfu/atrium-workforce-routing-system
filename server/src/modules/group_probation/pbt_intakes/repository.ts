@@ -43,14 +43,21 @@ class PbtIntakeRepository extends BaseRepository<TPbtIntakeBase & TSchemaBase> {
   };
 
   //  remarks: columns = candidate_id, dept_intake, select_weight_id, remarks (matches probation_intakes after the schema.sql amendment)
-  public set_select_result = async (result_arr: any[]) => {
+  public set_select_result = async (
+    result_arr: {
+      candidate_id: number;
+      dept_id: number | null;
+      weight_id: number;
+      remarks: string;
+    }[]
+  ) => {
     //  remarks: error handling
     if (result_arr.length < 1) {
       loggers.app_logger.info('[PbtIntake] reminder: result array is empty, skipping insert');
       return { rows: [] };
     }
     //  hints: form with ($1, $2, $3, $4) with additioanl array of parameters
-    const values: any[] = [];
+    const values: (number | string | null)[] = [];
     const row_placeholders: string[] = [];
     let placeholder_count = 0;
 

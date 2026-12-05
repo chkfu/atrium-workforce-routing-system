@@ -132,7 +132,10 @@ export function extract_token_from_header(req: Request) {
 //  remarks: call jwt methods for checking
 //  learnt: promisify enable to use await for packing jwt verify callbacks
 export async function verify_token_jwt(input_token: string) {
-  const verify_jwt = promisify(jwt.verify) as any;
+  const verify_jwt = promisify(jwt.verify) as unknown as (
+    token: string,
+    secret: string
+  ) => Promise<{ id: number; iat: number; exp: number }>;
   try {
     return await verify_jwt(input_token, process.env.JWT_SECRET as string);
   } catch (err) {

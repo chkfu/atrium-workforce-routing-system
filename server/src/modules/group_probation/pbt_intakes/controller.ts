@@ -22,7 +22,7 @@ class PbtIntakeController extends BaseController<TPbtIntakeBase & TSchemaBase> {
 
   //  Methods
   public create_record_single = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       const { weight_id } = req.body;
       const record = await this.pbt_intake_service.set_intake_results(weight_id);
       res.status(201).json({

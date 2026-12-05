@@ -7,6 +7,7 @@ import {
   TSltScoreBase,
   TDepartmentBase,
   TCddPrefBase,
+  TSltCriteriaBase,
 } from '../../../util/types/schema_types';
 import SltWeightService from '../../group_selection/slt_weighting/service';
 import SltScoreService from '../../group_selection/slt_scoring/service';
@@ -24,8 +25,8 @@ class PbtIntakeService extends BaseService<TPbtIntakeBase & TSchemaBase, PbtInta
   private slt_score_service: SltScoreService;
   private department_service: DepartmentService;
   private cdd_pref_service: CddPrefService;
-  private result_arr: any[] = [];
-  private pending_arr: any[] = [];
+  private result_arr: Parameters<PbtIntakeRepository['set_select_result']>[0] = [];
+  private pending_arr: Parameters<PbtIntakeRepository['set_select_result']>[0] = [];
 
   //  Constructor
   constructor(
@@ -89,7 +90,7 @@ class PbtIntakeService extends BaseService<TPbtIntakeBase & TSchemaBase, PbtInta
       loggers.app_logger.error(`${err_msg}\n${err}`);
       throw new AppError(500, err_msg);
     }
-    let result_rows: any[] = [];
+    let result_rows: (TPbtIntakeBase & TSchemaBase)[];
     try {
       const result = await this.repository.set_select_result(this.result_arr);
       result_rows = result.rows;
@@ -98,7 +99,7 @@ class PbtIntakeService extends BaseService<TPbtIntakeBase & TSchemaBase, PbtInta
       loggers.app_logger.error(`${err_msg}\n${err}`);
       throw new AppError(500, err_msg);
     }
-    let pending_rows: any[] = [];
+    let pending_rows: (TPbtIntakeBase & TSchemaBase)[];
     try {
       const result = await this.repository.set_select_result(this.pending_arr);
       pending_rows = result.rows;
@@ -122,7 +123,7 @@ class PbtIntakeService extends BaseService<TPbtIntakeBase & TSchemaBase, PbtInta
     const { candidate_desc, department_desc, weighting_desc, pref_desc } =
       await this.get_selection_inputs(weight_id);
     const target_weight = weighting_desc.data.find(
-      (weight: any) => Number(weight._id) === Number(weight_id)
+      (weight: TSltWeightBase & TSchemaBase) => Number(weight._id) === Number(weight_id)
     );
     if (!target_weight) {
       throw new ValueError(
@@ -158,9 +159,9 @@ class PbtIntakeService extends BaseService<TPbtIntakeBase & TSchemaBase, PbtInta
   //  remarks: reusable matching logic, double loop to match candidate score and department standard
   //  remarks: time cost - O(n * m)
   public assign_candidates_regular = (
-    candidate_list: any[],
-    department_list: any[],
-    pref_map: Map<number, any>,
+    candidate_list: Record<'candidate_id' | 'edu_score' | 'exp_score' | 'test_score', number>[],
+    department_list: (TDepartmentBase & TSltCriteriaBase & { remaining_capacity: number })[],
+    pref_map: Map<number, TCddPrefBase>,
     weight_id: number,
     remarks: string
   ) => {
@@ -174,7 +175,7 @@ class PbtIntakeService extends BaseService<TPbtIntakeBase & TSchemaBase, PbtInta
       const ordered_list = [
         ...preferred_ids
           .map((dept_id) => department_list.find((dept) => dept.dept_id === dept_id))
-          .filter(Boolean),
+          .filter((dept) => dept !== undefined),
         ...department_list.filter((dept) => !preferred_ids.includes(dept.dept_id)),
       ];
       //  remarks: do the matching based on department requirements
@@ -208,11 +209,11 @@ class PbtIntakeService extends BaseService<TPbtIntakeBase & TSchemaBase, PbtInta
 
   //  remarks: matching logic, as second selection layer without score criteria
   public assign_candidates_pending = (
-    candidate_list: any[],
-    department_list: any[],
+    candidate_list: Parameters<PbtIntakeRepository['set_select_result']>[0],
+    department_list: (TDepartmentBase & TSltCriteriaBase & { remaining_capacity: number })[],
     weight_id: number
   ) => {
-    const still_pending: any[] = [];
+    const still_pending: Parameters<PbtIntakeRepository['set_select_result']>[0] = [];
     //  remarks: matching by department designated priority
     candidate_list.forEach((candidate) => {
       const matched_dept = department_list.find((dept) => {

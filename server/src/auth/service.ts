@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { Request } from 'express';
 import BaseService from '../core/BaseService';
 import UserRepository from './repository';
-import { TUserBase, TSchemaBase } from '../util/types/schema_types';
+import { TUserBase, TSchemaBase, TCandidateBase, TStaffBase } from '../util/types/schema_types';
 import {
   format_date,
   format_email,
@@ -21,6 +21,8 @@ import {
 } from './utils/handlers';
 import { node_mailing } from '../util/nodemailer';
 import AuthError from '../util/errors/AuthError';
+import { enum_user_role } from '../util/enums';
+import { ROLE_RANK } from '../util/config/role_rank';
 
 //  Service class
 
@@ -47,18 +49,46 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
 
   //  remarks: extracted user role to decide create which kind of user record
   //  INPUT: user_data
-  public async register_new_user(user_data: any = {}) {
+  public async register_new_user(
+    user_data: Partial<Omit<TUserBase, 'user_role'> & TCandidateBase & TStaffBase> & {
+      user_role?: string;
+    } = {},
+    requester?: Partial<TUserBase>
+  ) {
     const { user_role } = user_data;
     if (!user_role || !['candidate', 'staff'].includes(user_role)) {
       throw new Error(`[${this.table.toUpperCase()}] error: Invalid user role provided`);
     }
     if (user_role == 'candidate') return this.register_user_with_candidate(user_data);
-    if (user_role == 'staff') return this.register_user_with_staff(user_data);
+    if (user_role == 'staff') {
+      const staff_grades: string[] = [
+        enum_user_role.grade_1_assistant,
+        enum_user_role.grade_2_manager,
+        enum_user_role.grade_3_executive,
+      ];
+      const work_grade = user_data.work_grade as string | undefined;
+      if (!work_grade || !staff_grades.includes(work_grade)) {
+        throw new ValueError(400, '[AuthService] error: invalid work_grade for staff user registration.');
+      }
+      const requester_rank = requester?.user_role ? ROLE_RANK[requester.user_role] : undefined;
+      if (
+        requester_rank == null ||
+        requester_rank < ROLE_RANK[enum_user_role.grade_2_manager] ||
+        ROLE_RANK[work_grade as enum_user_role] > requester_rank
+      ) {
+        throw new AuthError(403, '[AuthService] error: the action has not been permitted.');
+      }
+      return this.register_user_with_staff(user_data);
+    }
   }
 
   //  remarks: user registration, with new candidate record creation
   //  INPUT: including both sys_user and candidate parameters
-  public async register_user_with_candidate(user_data: any) {
+  public async register_user_with_candidate(
+    user_data: Partial<Omit<TUserBase, 'user_role'> & TCandidateBase & TStaffBase> & {
+      user_role?: string;
+    }
+  ) {
     const { first_name, last_name, email, username, _password, _password_confirm } = user_data;
     //  remarks: validate inputs
     if (!first_name || !last_name || !email || !username || !_password || !_password_confirm)
@@ -79,9 +109,8 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
     const hashed_password = await hash_password_bcrypt(_password);
     const hashed_pw_confirm = await hash_password_bcrypt(_password_confirm);
     //  (b) optional parameters
-    const formatted_gender = user_data.gender ?? format_text(user_data.gender);
-    const formatted_pstatus = user_data.prob_status ?? format_text(user_data.prob_status);
-    user_data.prob_status ?? format_text(user_data.prob_status);
+    const formatted_gender = format_text(user_data.gender);
+    const formatted_pstatus = format_text(user_data.prob_status);
     //  remarks: pass the formatted parameters
     return this.repository.register_user_with_candidate({
       first_name: formatted_fname as string,
@@ -97,7 +126,11 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
 
   //  remarks: user registration, with new staff record creation
   //  INPUT: including both sys_user and staff parameters
-  async register_user_with_staff(user_data: any) {
+  async register_user_with_staff(
+    user_data: Partial<Omit<TUserBase, 'user_role'> & TCandidateBase & TStaffBase> & {
+      user_role?: string;
+    }
+  ) {
     const { first_name, last_name, email, username, _password, _password_confirm } = user_data;
     //  remarks: validate inputs
     if (!first_name || !last_name || !email || !username || !_password || !_password_confirm)
@@ -118,13 +151,13 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
     const hashed_password = await hash_password_bcrypt(_password);
     const hashed_pw_confirm = await hash_password_bcrypt(_password_confirm);
     //  (b) optional parameters
-    const formatted_gender = user_data.gender ?? format_text(user_data.gender);
-    const formatted_work_pos = user_data.work_position ?? format_text(user_data.work_position);
-    const formatted_work_grade = user_data.work_grade ?? format_text(user_data.work_grade);
-    const formatted_work_ext = user_data.work_ext ?? format_text(user_data.work_ext);
-    const formatted_dept_id = user_data.dept_id ?? format_number(user_data.dept_id);
-    const formatted_date_hired = user_data.date_hired ?? format_date(user_data.date_hired);
-    const formatted_date_quit = user_data.date_quit ?? format_date(user_data.date_quit);
+    const formatted_gender = format_text(user_data.gender);
+    const formatted_work_pos = format_text(user_data.work_position);
+    const formatted_work_grade = format_text(user_data.work_grade);
+    const formatted_work_ext = format_text(user_data.work_ext);
+    const formatted_dept_id = format_number(user_data.dept_id);
+    const formatted_date_hired = format_date(user_data.date_hired);
+    const formatted_date_quit = format_date(user_data.date_quit);
     //  remarks: pass the formatted parameters
     return this.repository.register_user_with_staff({
       first_name: formatted_fname as string,
@@ -134,8 +167,8 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
       work_grade: formatted_work_grade as string,
       work_ext: formatted_work_ext as string,
       dept_id: formatted_dept_id as number,
-      date_hired: formatted_date_hired as Date,
-      date_quit: formatted_date_quit as Date,
+      date_hired: formatted_date_hired as string,
+      date_quit: formatted_date_quit as string,
       username,
       _password: hashed_password as string,
       _password_confirm: hashed_pw_confirm as string,
@@ -144,7 +177,7 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
   }
 
   //  remarks: user login, includes get user, compare password and create token
-  async login_user(login_data: any = {}) {
+  async login_user(login_data: { input?: string; _password?: string } = {}) {
     //  remarks: validate input username and password
     const { input, _password } = login_data;
     if (!input || !_password) {
@@ -241,7 +274,8 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
     const hashed_password = await hash_password_bcrypt(_password);
     //  (3) update user record and login
     await this.repository.clear_password_reset(user._id, hashed_password);
-    return this.login_user({ username: user.username, _password });
+    await this.cache_service.del_cache(this.cache_service.create_key(this.table, String(user._id)));
+    return this.login_user({ input: user.username, _password });
   }
 
   //  remarks:  opt-out procedure, sending out tokens to proceed
@@ -277,7 +311,7 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
         subject: 'Reset your Atrium password',
         message: reset_message,
       });
-    } catch (err: any) {
+    } catch (err) {
       const err_msg = `[AuthService] error: failed to send out details for user password reset.`;
       loggers.auth_logger.error(err_msg);
       throw new AuthError(500, `${err_msg}: ${err}`);
@@ -314,8 +348,9 @@ class UserService extends BaseService<TUserBase & TSchemaBase> {
     //  learnt: (3) update user record
     //  remarks: empty all reset information, as task completed
     await this.repository.clear_password_reset(user._id, hashed_password);
+    await this.cache_service.del_cache(this.cache_service.create_key(this.table, String(user._id)));
     //  learnt: (4) login and refresh token
-    return this.login_user({ username: user.username, _password });
+    return this.login_user({ input: user.username, _password });
   }
 }
 

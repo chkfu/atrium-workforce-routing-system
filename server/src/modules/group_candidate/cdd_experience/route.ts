@@ -27,12 +27,11 @@ router
   .route('/')
   .get(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, true),
+    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
     cdd_exp_controller.get_record_batch()
   )
   .post(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, true),
     cdd_exp_controller.restrict_fields_to_editable(),
     cdd_exp_controller.create_record_batch()
   )
@@ -44,7 +43,7 @@ router
   )
   .delete(
     auth_controller.access_control_token(),
-    cdd_exp_controller.restrict_batch_to_owner(),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
     cdd_exp_controller.remove_record_batch()
   );
 
@@ -68,7 +67,7 @@ router
   .route('/empty')
   .delete(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
+    auth_controller.access_restrict_roles(enum_user_role.sys_admin, false),
     cdd_exp_controller.empty_record_all()
   );
 
@@ -76,7 +75,7 @@ router
   .route('/:id')
   .get(
     auth_controller.access_control_token(),
-    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, true),
+    auth_controller.access_restrict_roles(enum_user_role.grade_1_assistant, false),
     cdd_exp_controller.get_record_by_id()
   );
 

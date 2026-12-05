@@ -42,7 +42,7 @@ abstract class BaseController<T> {
   //  GET /api/v1/{table_name}
   //  INPUT: query params - sort target and sort order
   public get_record_batch = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       let sort_target = (req.query.sort_target as string) || null;
       const sort_order = req.query.sort_order === 'true';
       const page_current = req.query.page ? Number(req.query.page) : 1;
@@ -55,13 +55,9 @@ abstract class BaseController<T> {
       ) {
         sort_target = null;
       }
-      const filter_params = Object.fromEntries(
-        Object.entries(req.query).filter(([key]) => key.startsWith('filter_'))
-      );
 
       const page_opts = { page_current: page_current, page_limit: page_limit };
       const sort_opts = { sort_target: sort_target, sort_order: sort_order };
-      const filter_opts = { filter_params };
 
       const result = await this.service.get_record_batch(page_opts, sort_opts);
       //  normal response
@@ -80,7 +76,7 @@ abstract class BaseController<T> {
   //  GET /api/v1/{table_name}/:id
   //  INPUT: id in req.params
   public get_record_by_id = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       const id: string = req.params['id'] as string;
       const record = await this.service.get_record_by_id(id);
       //  normal response
@@ -96,7 +92,7 @@ abstract class BaseController<T> {
   //  GET /api/v1/{table_name}/column/:col_key/:col_val
   //  INPUT: col_key, col_val in req.params
   public get_record_column = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       const col_key = req.params['col_key'] as Extract<keyof T, string>;
       const col_val: string = req.params['col_val'] as string;
       const record = await this.service.get_record_by_column(col_key, col_val);
@@ -114,7 +110,7 @@ abstract class BaseController<T> {
   //  INPUT: col_key, col_val in req.params
   //  remarks: returns every matching record to detect duplicates
   public get_record_column_list = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       const col_key = req.params['col_key'] as Extract<keyof T, string>;
       const col_val: string = req.params['col_val'] as string;
       const records = await this.service.get_record_list_by_column(col_key, col_val);
@@ -133,8 +129,8 @@ abstract class BaseController<T> {
   //  POST /api/v1/{table_name}
   //  INPUT: array of record objects
   public create_record_batch = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
-      const obj_arr: any = req.body[this.table];
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
+      const obj_arr: unknown = req.body[this.table];
       const records = await this.service.create_record_batch(obj_arr);
       //  normal response
       res.status(201).json({
@@ -151,7 +147,7 @@ abstract class BaseController<T> {
   //  PATCH  /api/v1/{table_name}
   //  INPUT: array of id strings, single input for each column update (enable null)
   public update_record_details_batch = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       const records = await this.service.update_record_details_batch(req.body);
       //  normal response
       res.status(200).json({
@@ -166,7 +162,7 @@ abstract class BaseController<T> {
   //  PATCH /api/v1/{table_name}/activation
   //  INPUT: array of records ids, is_active as boolean
   public update_record_active_batch = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       // remarks: update is_active as true
       const records = await this.service.update_record_active_batch(req.body);
       //  normal response
@@ -184,7 +180,7 @@ abstract class BaseController<T> {
   //  DELETE  /api/v1/{table_name}
   //  INPUT: array of record ids
   public remove_record_batch = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
+    handle_async(async (req: Request, res: Response, _next: NextFunction) => {
       //  declarations
       const id_arr: string[] = req.body._ids.map((id: string | string[]) =>
         typeof id === 'string' ? id : id[0]
@@ -197,8 +193,8 @@ abstract class BaseController<T> {
   //  INPUT: null
   //  remarks: return to empty table [for system admin only]
   public empty_record_all = (): RequestHandler =>
-    handle_async(async (req: Request, res: Response, next: NextFunction) => {
-      const records = await this.service.empty_record_all();
+    handle_async(async (_req: Request, res: Response, _next: NextFunction) => {
+      await this.service.empty_record_all();
       return res.status(204).send();
     });
 }

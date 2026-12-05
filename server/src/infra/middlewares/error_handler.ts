@@ -17,10 +17,10 @@ import ValueError from '../../util/errors/ValueError';
 //  remarks: operational errors refers to failed status with code 4xx
 //           programmatic errors refers to error status with code 500
 function global_err_handler(
-  err: any, // remakrs: can be AppError or unknown error
+  err: Error & { statusCode?: number; isOperational?: boolean; code?: string; detail?: string }, // remakrs: can be AppError or unknown error
   req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ) {
   //  infomation to be sent from server
   let statusCode: number = Number(err.statusCode) || 500;
@@ -40,7 +40,9 @@ function global_err_handler(
     const pgcode_type: string = pgcode_full.slice(0, 2);
 
     //  2a. try exact match first, fallback to 2-char prefix
-    const match = postgre_err_list[pgcode_full] ?? postgre_err_list[pgcode_type];
+    const match = postgre_err_list[pgcode_full]
+      ? postgre_err_list[pgcode_full]
+      : postgre_err_list[pgcode_type];
     if (match && typeof match === 'object') {
       statusCode = Number(match.err_code);
       message = `[POSTGRES] error: ${match.message}. ${err.message || ''} ${err.detail || ''}`;

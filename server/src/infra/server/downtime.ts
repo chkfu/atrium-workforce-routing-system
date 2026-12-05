@@ -5,7 +5,7 @@ import logger from '../loggers';
 export const downtime = function (
   server: http.Server | https.Server | null,
   err_name: string,
-  err_message: any
+  err_message: unknown
 ) {
   //  learnt: ensure errors are controllable, as unknown errors could lead to disasters during operations
   logger.critical_logger.error(`[SERVER] downtime: ${err_name}: ${err_message}`);

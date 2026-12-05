@@ -4,3 +4,4 @@ test.env*
 package*
 .toml
 src/tests/load/LOAD_TEST_*
+src/tests/reports

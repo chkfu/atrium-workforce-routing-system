@@ -8,6 +8,7 @@ dist/
 build/
 .next/
 out/
+tests/reports/
 
 # Environment variables
 .env

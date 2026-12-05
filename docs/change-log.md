@@ -19,11 +19,13 @@ This file records the major version changes of the project.
 <br/>
 
 
-## [1.0.7] - Dec 3, 2026
+## [1.0.7] - Dec 5, 2026
 
 ### Added
 
 - implemented unit tests for `auth/utils/handler` and `infra/cache/CacheService`.
+- implemented first load test to check Redis caching performance at `tests/load/*`.
+- applied CI workflow to run Github Actions.
 
 ### Edited
 

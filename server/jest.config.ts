@@ -13,12 +13,12 @@ const config: Config = {
   testEnvironment: 'node',
   collectCoverageFrom: ['src/**/*.ts', '!src/tests/**', '!src/app.ts', '!src/util/**'],
   reporters: [
-    "default",
+    'default',
     [
-      "jest-junit",
+      'jest-junit',
       {
-       outputDirectory: 'src/tests/reports',
-       outputName: 'report-jest-unit.xml'
+        outputDirectory: 'src/tests/reports',
+        outputName: 'report-jest-unit.xml',
       },
     ],
   ],

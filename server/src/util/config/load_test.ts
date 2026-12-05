@@ -1,7 +1,7 @@
-import dotenv from 'dotenv'
-import path from 'path'
+import dotenv from 'dotenv';
+import path from 'path';
 
-dotenv.config({ path: path.resolve(__dirname, '../../../test.env') })
+dotenv.config({ path: path.resolve(__dirname, '../../../test.env') });
 
 //  remarks: rate limiter cannot across .env and test.env configurations
 //  remarks; use utils/ declaration to change manually

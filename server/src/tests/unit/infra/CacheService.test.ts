@@ -121,7 +121,7 @@ describe('infra:cache:del_pattern', () => {
   //  remarks: (04_01) all record with the pattern to be removed
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([
     {
       pattern: 'all:*',
@@ -143,7 +143,7 @@ describe('infra:cache:del_pattern', () => {
   //  remarks: (04_02) not all items with pattern, residuals left
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([
     {
       pattern: 'all:*',
@@ -173,7 +173,7 @@ describe('infra:cache:create_key', () => {
   //  remarks: (05_01) valid case
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([{ tb_name: 'user', id: randomUUID() }])(
     '(05_01) valid_case',
     async ({ tb_name, id }) => {
@@ -190,7 +190,7 @@ describe('infra:cache:validate_key', () => {
   //  remarks: (06_01) valid cases
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([{ key: 'user' }, { key: `user/${randomUUID()}` }])(
     '(06_01) valid_case',
     async ({ key }) => {
@@ -200,7 +200,7 @@ describe('infra:cache:validate_key', () => {
   // remarks: (06_02) invalid case with invalid keys
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([{ key: '' }, { key: '   ' }, { key: undefined as unknown as string }])(
     '(06_02) invalid_case',
     async ({ key }) => {
@@ -215,7 +215,7 @@ describe('infra:cache:acquire_lock', () => {
   //  remarks: (07_01) first access
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([{ tb_name: 'user', id: randomUUID() }])(
     '(07_01) first_access',
     async ({ tb_name, id }) => {
@@ -225,7 +225,7 @@ describe('infra:cache:acquire_lock', () => {
   //  remarks: (07_02) double access
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([{ tb_name: 'user', id: randomUUID() }])(
     '(07_02) double_access',
     async ({ tb_name, id }) => {
@@ -236,7 +236,7 @@ describe('infra:cache:acquire_lock', () => {
   //  remarks: (07_03) pararel access
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([
     {
       key_1: { tb_name: 'user', id: randomUUID() },
@@ -253,7 +253,7 @@ describe('infra:cache:acquire_lock', () => {
   //  remarks: (07_04) lock overdue time limit
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([{ tb_name: 'user', id: randomUUID(), val: 'locked' }])(
     '(07_04) lock_limit',
     async ({ tb_name, id, val }) => {
@@ -270,7 +270,7 @@ describe('infra:cache:acquire_lock', () => {
   //  remarks: (07_05) cache overdue time limit
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([{ tb_name: 'user', id: randomUUID(), val: 'locked' }])(
     '(07_05) cache_limit',
     async ({ tb_name, id, val }) => {
@@ -289,12 +289,15 @@ describe('infra:cache:acquire_lock', () => {
 //  remarks: (08) release_lock
 describe('infra:cache:release_lock', () => {
   //  remarks: (08_01) valid case
-  it.each([{ tb_name: 'user', id: randomUUID() }])('(08_01) valid_case', async ({ tb_name, id }) => {
-    await cache_service.acquire_lock(tb_name, id);
-    const new_key = cache_service.create_key(tb_name, id);
-    await cache_service.release_lock(new_key);
-    expect((redis as RedisClientType).del).toHaveBeenCalledWith(`lock:${tb_name}:${id}`);
-  });
+  it.each([{ tb_name: 'user', id: randomUUID() }])(
+    '(08_01) valid_case',
+    async ({ tb_name, id }) => {
+      await cache_service.acquire_lock(tb_name, id);
+      const new_key = cache_service.create_key(tb_name, id);
+      await cache_service.release_lock(new_key);
+      expect((redis as RedisClientType).del).toHaveBeenCalledWith(`lock:${tb_name}:${id}`);
+    }
+  );
 });
 
 //  remarks: (09) handle_lock
@@ -303,31 +306,31 @@ describe('infra:cache:handle_lock', () => {
   //  remakrs: (09_01) valid case
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([{ tb_name: 'user', id: randomUUID(), promise: jest.fn(async () => 'testing') }])(
     '(09_01) valid_case',
     async ({ tb_name, id, promise }) => {
       const cached_key: string = cache_service.create_key(tb_name, id);
       const lock_key: string = `lock:${cache_service.validate_key(cached_key)}`;
       await expect(cache_service.handle_lock(tb_name, id, promise)).resolves.toBe('testing');
-      expect((redis as RedisClientType).del).toHaveBeenCalledWith(lock_key)
+      expect((redis as RedisClientType).del).toHaveBeenCalledWith(lock_key);
     }
   );
   //  remakrs: (09_02) duplicate locks
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([{ tb_name: 'user', id: randomUUID(), promise: jest.fn(async () => 'testing') }])(
     '(09_02) duplicate_lock',
     async ({ tb_name, id, promise }) => {
-      await cache_service.acquire_lock(tb_name, id)
+      await cache_service.acquire_lock(tb_name, id);
       await expect(cache_service.handle_lock(tb_name, id, promise)).rejects.toThrow();
-      expect((redis as RedisClientType).del).not.toHaveBeenCalled()
+      expect((redis as RedisClientType).del).not.toHaveBeenCalled();
     }
   );
   beforeEach(() => {
     jest.clearAllMocks();
-  })
+  });
   it.each([
     {
       tb_name: 'user',

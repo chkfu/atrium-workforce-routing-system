@@ -2,11 +2,13 @@ import { RedisClientType } from 'redis';
 import redis from '../database/redis';
 import ValueError from '../../util/errors/ValueError';
 import AppError from '../../util/errors/AppError';
+import { CACHE_STATUS } from '../../util/config/stress_test';
 
 //  Cache service class
 
 class CacheService {
   //  attribute
+  private _enable: boolean = CACHE_STATUS;
   private name: string = 'CacheService';
   private redis: RedisClientType = redis;
   private query_ttl: number; // remarks: timeout of the caching, prevent overloading
@@ -85,6 +87,7 @@ class CacheService {
   //  GET Method
 
   public async get_cache(key: string) {
+    if (!this._enable) return null;
     this.validate_key(key);
     const val = await this.redis.get(key); // learnt: return JSON format
     return val ? JSON.parse(val) : null; // leanrt: parse into JS object to proceed
@@ -92,6 +95,7 @@ class CacheService {
 
   //  POSR Method
   public async set_cache(cached_key: string, cached_val: any, ttl: number = this.query_ttl) {
+    if (!this._enable) return null;
     //  error handling
     if (cached_key === undefined || cached_val === undefined || cached_val == null) {
       throw new ValueError(400, `[${this.name}] failed to set cached with invalid key,`);

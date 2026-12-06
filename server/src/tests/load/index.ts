@@ -29,10 +29,10 @@ async function test_get_candidates(token: string): Promise<void> {
   const map_storage: Record<
     string,
     {
-      req_total: number,
+      req_total: number;
       req_per_sec: number;
-      req_fails: number,
-      req_err: number,
+      req_fails: number;
+      req_err: number;
       lat_avg: number;
       lat_std: number;
       P25: number;
@@ -50,10 +50,12 @@ async function test_get_candidates(token: string): Promise<void> {
       duration: 60,
       method: 'GET',
       headers: { Authorization: `Bearer ${token}` },
-      requests: [{
-        method: 'GET',
-        path: `/api/v1/candidates/${Math.floor(Math.random() * 20) + 1}`
-      }]
+      requests: [
+        {
+          method: 'GET',
+          path: `/api/v1/candidates/${Math.floor(Math.random() * 20) + 1}`,
+        },
+      ],
     };
 
     const result = await autocannon(options);
@@ -72,7 +74,10 @@ async function test_get_candidates(token: string): Promise<void> {
   }
   try {
     const json_str = JSON.stringify(map_storage, null, 2);
-    const export_dir = path.resolve(__dirname, `LOAD_TEST_REDIS_${CACHE_STATUS}_${new Date().getFullYear()}_${new Date().getMonth()+1}_${new Date().getDate()}.json`);
+    const export_dir = path.resolve(
+      __dirname,
+      `LOAD_TEST_REDIS_${CACHE_STATUS}_${new Date().getFullYear()}_${new Date().getMonth() + 1}_${new Date().getDate()}.json`
+    );
     await writeFile(export_dir, json_str, 'utf-8');
   } catch (err) {
     console.error(`[TEST] failed to save load test record, ${err}`);

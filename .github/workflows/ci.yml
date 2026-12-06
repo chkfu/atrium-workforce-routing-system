@@ -40,7 +40,7 @@ jobs:
 
       - name: formatting check with prettier
         run: |
-          np, run format
+          npm run format
 
   lint-py:
     name: Linting (Python)

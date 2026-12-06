@@ -1,0 +1,62 @@
+{
+  "false-1": {
+    "req_total": 193,
+    "req_per_sec": 3.22,
+    "req_fails": 0,
+    "req_err": 0,
+    "lat_avg": 310.08,
+    "lat_std": 51.37,
+    "P25": 276,
+    "P50": 332,
+    "P75": 340,
+    "P99": 429
+  },
+  "false-25": {
+    "req_total": 2027,
+    "req_per_sec": 33.79,
+    "req_fails": 0,
+    "req_err": 0,
+    "lat_avg": 734.71,
+    "lat_std": 175.82,
+    "P25": 582,
+    "P50": 740,
+    "P75": 853,
+    "P99": 1606
+  },
+  "false-50": {
+    "req_total": 2100,
+    "req_per_sec": 35,
+    "req_fails": 0,
+    "req_err": 0,
+    "lat_avg": 1413.51,
+    "lat_std": 251.22,
+    "P25": 1129,
+    "P50": 1510,
+    "P75": 1644,
+    "P99": 1753
+  },
+  "false-75": {
+    "req_total": 2175,
+    "req_per_sec": 36.25,
+    "req_fails": 0,
+    "req_err": 0,
+    "lat_avg": 2014.08,
+    "lat_std": 422.44,
+    "P25": 1657,
+    "P50": 1879,
+    "P75": 2313,
+    "P99": 3538
+  },
+  "false-100": {
+    "req_total": 2029,
+    "req_per_sec": 33.82,
+    "req_fails": 0,
+    "req_err": 0,
+    "lat_avg": 2859.75,
+    "lat_std": 557.13,
+    "P25": 2226,
+    "P50": 2945,
+    "P75": 3340,
+    "P99": 4195
+  }
+}

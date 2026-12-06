@@ -11,14 +11,15 @@ on:
     branches:
       - main
 
-defaults:
-  run:
-    working-directory: server
 
 jobs:
-  lint:
-    name: Linting
+  
+  lint-ts:
+    name: Linting (Node)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
 
     steps:
       - name: Checkout
@@ -41,12 +42,63 @@ jobs:
         run: |
           npm run format
 
+  lint-py:
+    name: Linting (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scripts
+    
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with: 
+          python-version: '3.12'
+          
+      - name: Install dependencies
+        run: |
+          python3 -m pip install ruff==0.8.0
+
+      - name: ruff checks
+        run: |
+          ruff check
+
+      - name: ruff format
+        run: |
+          ruff format --check
+
+
   #  job 2: testing
 
-  test:
-    name: Testing
+  test-ts:
+    name: Testing (Node)
     runs-on: ubuntu-latest
-    needs: [lint]
+    needs: [lint-ts]
+    defaults:
+      run:
+        working-directory: server
+    env:
+      POSTGRE_CONN: ${{ secrets.POSTGRE_CONN }}
+      POSTGRE_NEON_PW: ${{ secrets.POSTGRE_NEON_PW }}
+      REDIS_CONN: ${{ secrets.REDIS_CONN }}
+      REDIS_PW: ${{ secrets.REDIS_PW }}
+      SSL_PASSWORD: ${{ secrets.SSL_PASSWORD }}
+      CERT_P12_PASSWORD: ${{ secrets.CERT_P12_PASSWORD }}
+      COOKIE_SECRET: ${{ secrets.COOKIE_SECRET }}
+      PASSWORD_SALT_ROUND: ${{ secrets.PASSWORD_SALT_ROUND }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      JWT_TOKEN_EXPIRED: ${{ secrets.JWT_TOKEN_EXPIRED }}
+      JWT_COOKIE_EXPIRED: ${{ secrets.JWT_COOKIE_EXPIRED }}
+      GMAIL_USERNAME: ${{ secrets.GMAIL_USERNAME }}
+      GMAIL_PASSWORD: ${{ secrets.GMAIL_PASSWORD }}
+      MAILTRAP_HOST: ${{ secrets.MAILTRAP_HOST }}
+      MAILTRAP_PORT: ${{ secrets.MAILTRAP_PORT }}
+      MAILTRAP_USERNAME: ${{ secrets.MAILTRAP_USERNAME }}
+      MAILTRAP_PASSWORD: ${{ secrets.MAILTRAP_PASSWORD }}
     strategy:
       matrix:
         node: ['22', '24', '26']
@@ -70,6 +122,8 @@ jobs:
         run: |
           npm run test
 
+      # [load test skipped, required manual testing]
+
       #  2b. storing test report
       - name: Store testing reports
         uses: actions/upload-artifact@v4
@@ -82,3 +136,33 @@ jobs:
       - name: Run build script
         run: |
           npm run build
+
+  test-py:
+    name: Testing (Python)
+    runs-on: ubuntu-latest
+    needs: [lint-py]
+    defaults:
+      run:
+        working-directory: scripts
+    strategy:
+      matrix:
+        python: ['3.12', '3.13', '3.14']
+      fail-fast: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install -r requirements.txt
+
+      - name: Run build script
+        run: |
+          mkdir -p src/output
+          python3 index.py

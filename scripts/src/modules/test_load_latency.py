@@ -89,6 +89,7 @@ class TestLoadLat:
             )
         ]
         df_lgraph = df_lgraph.sort_values(["metrics", "loads", "value"])
+        return df_lgraph
 
     def draw_latency_lgraph(self, df: pd.DataFrame):
         #  remarks: error checking

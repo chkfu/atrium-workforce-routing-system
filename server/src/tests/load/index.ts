@@ -75,7 +75,7 @@ async function test_get_candidates(token: string): Promise<void> {
   try {
     const json_str = JSON.stringify(map_storage, null, 2);
     const export_dir = path.resolve(
-      __dirname,
+      '../reports',
       `LOAD_TEST_REDIS_${CACHE_STATUS}_${new Date().getFullYear()}_${new Date().getMonth() + 1}_${new Date().getDate()}.json`
     );
     await writeFile(export_dir, json_str, 'utf-8');

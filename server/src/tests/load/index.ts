@@ -26,28 +26,53 @@ async function test_login_header(): Promise<string> {
 //  remarks: (02) load test get candidates with token
 async function test_get_candidates(token: string): Promise<void> {
   //  remarks: data recording, key as number of connections
-  const map_storage: Record<string, { result_per_sec: number; P75: number; P99: number }> = {};
+  const map_storage: Record<
+    string,
+    {
+      req_total: number,
+      req_per_sec: number;
+      req_fails: number,
+      req_err: number,
+      lat_avg: number;
+      lat_std: number;
+      P25: number;
+      P50: number;
+      P75: number;
+      P99: number;
+    }
+  > = {};
 
   for (const step of [1, 25, 50, 75, 100]) {
     const options: autocannon.Options = {
-      url: 'https://localhost:8080/api/v1/candidates/20',
+      url: `https://localhost:8080`,
       connections: step,
       pipelining: 1,
       duration: 60,
       method: 'GET',
       headers: { Authorization: `Bearer ${token}` },
+      requests: [{
+        method: 'GET',
+        path: `/api/v1/candidates/${Math.floor(Math.random() * 20) + 1}`
+      }]
     };
 
     const result = await autocannon(options);
     map_storage[`${CACHE_STATUS}-${step}`] = {
-      result_per_sec: result.requests.average,
+      req_total: result.requests.total,
+      req_per_sec: result.requests.average,
+      req_fails: result.non2xx,
+      req_err: result.errors,
+      lat_avg: result.latency.mean,
+      lat_std: result.latency.stddev,
+      P25: result.latency.p25,
+      P50: result.latency.p50,
       P75: result.latency.p75,
       P99: result.latency.p99,
     };
   }
   try {
     const json_str = JSON.stringify(map_storage, null, 2);
-    const export_dir = path.resolve(__dirname, `LOAD_TEST_REDIS_${CACHE_STATUS}.json`);
+    const export_dir = path.resolve(__dirname, `LOAD_TEST_REDIS_${CACHE_STATUS}_${new Date().getFullYear()}_${new Date().getMonth()+1}_${new Date().getDate()}.json`);
     await writeFile(export_dir, json_str, 'utf-8');
   } catch (err) {
     console.error(`[TEST] failed to save load test record, ${err}`);
